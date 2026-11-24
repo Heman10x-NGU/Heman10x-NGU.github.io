@@ -26,6 +26,7 @@
 </script>
 <script src="theme.js?v=5" defer></script>
 <script src="motion.js?v=5" defer></script>
+<script src="sounds.js?v=6" defer></script>
 </head>
 <body id="top">
 <a class="skip-link" href="#work">Skip to work</a>
@@ -65,7 +66,7 @@
       <div class="now">
         <p class="label">Now · November 2026</p>
         <dl class="rows">
-          <div><dt class="label">Building</dt><dd>branchvm (pure-Go Firecracker microVMs) and C++/Metal patches for Inkling 2 Mini.</dd></div>
+          <div><dt class="label">Building</dt><dd>branchvm (local Firecracker microVMs for any Dockerfile/OCI stack) and C++/Metal patches for Inkling 2 Mini.</dd></div>
           <div><dt class="label">Open source</dt><dd>Two merged fixes in <a href="https://github.com/supabase/mcp/pulls?q=is%3Apr+author%3AHeman10x-NGU+is%3Amerged" target="_blank" rel="noopener"><span class="nw">supabase/mcp<span class="ext" aria-hidden="true">↗</span></span></a> and public release of <a href="https://github.com/Heman10x-NGU/inkling-lab" target="_blank" rel="noopener"><span class="nw">inkling-lab<span class="ext" aria-hidden="true">↗</span></span></a>.</dd></div>
           <div><dt class="label">Focus</dt><dd>Calibrated small models, looped MoE inference on tight RAM, and agent sandboxing.</dd></div>
         </dl>
@@ -222,62 +223,115 @@
       <article class="project" id="p-branchvm">
         <div class="project-head">
           <h3>branchvm</h3>
-          <p class="label">2026 · Go / Firecracker KVM</p>
+          <p class="label">2026 · Go / Firecracker KVM · $0/mo local</p>
         </div>
-        <p class="hook">Local Firecracker microVMs in pure Go (zero external dependencies) that clone a running repo and Postgres database in 190 ms.</p>
-        <p class="project-body">Running parallel coding agents on one machine breaks standard tools: git worktree shares one Postgres port and mutates host state, Docker cold-boots databases on a shared kernel, and hosted sandboxes bill per second for private repos. branchvm boots one golden Firecracker microVM on XFS reflink copy-on-write storage with a custom static Go PID 1 (<code>execd</code> over <code>AF_NETLINK</code>, no systemd), snapshots RAM and disk, and restores N isolated branches in parallel. Each branch runs inside its own Linux <code>netns</code> with <code>cgroups v2</code> limits and an <code>nftables</code> default-drop firewall that blocks outbound internet and raw DNS exfiltration. LLM traffic passes through a zero-MITM host gateway so real API keys stay off the VM. Running <code>branchvm verify</code> fires 6 live attacks and passes all 6.</p>
+        <p class="hook">Give coding agents isolated local microVM sandboxes on your own machine, so you can test competing features in parallel with minimal RAM and near-zero disk cost.</p>
+        <p class="project-body">When you hit a hard refactor or want three agents trying different implementations at once, standard tools break: <code>git worktree</code> shares one Postgres port and host state, Docker cold-boots databases on a shared kernel, and cloud sandboxes bill per second for private repos. <code>branchvm</code> runs on your own hardware for $0/month across any stack via <code>branchvm.toml</code> (Dockerfile auto-build, OCI images, Postgres, Redis, custom services, or stateless apps). Boot one golden Firecracker microVM once, snapshot its live memory and disk, and fork N branches in parallel.</p>
+        <p class="project-body">XFS reflink clones the multi-gigabyte root disk in ~1 ms with 0 extra bytes upfront and allocates 4 KB blocks only on writes. Shared Copy-on-Write memory keeps 10 running 1 GiB branches inside 620 MiB total host RAM (62 MiB each vs 1,024 MiB private copies). Written in Go with zero third-party dependencies and a static guest PID 1 (<code>execd</code> over <code>AF_NETLINK</code>, no systemd), it adds delta file sync, <code>logs</code>, <code>diff</code>, interactive PTY <code>shell</code>, port <code>forward</code>, and <code>apply</code> behind per-branch <code>netns</code>, <code>cgroups v2</code>, an <code>nftables</code> default-drop firewall (blocking internet and raw DNS exfil), and a zero-MITM host LLM gateway. <code>branchvm verify</code> fires 6 live attacks and passes all 6.</p>
         <figure class="fig">
           <div class="fig-art" data-fig="branchvm">
 <div class="fig-wide">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" width="100%" role="img" aria-labelledby="branchvm-title branchvm-desc">
-  <title id="branchvm-title">Firecracker microVM startup: cold boot vs snapshot restore</title>
-  <desc>Two horizontal bars on a 0 to 7,000 ms axis. Cold microVM boot takes 6,234 ms. Snapshot restore takes 190 ms, 33x faster.</desc>
-  <path class="f-line" d="M250 24 V156 M300 24 V156 M350 24 V156 M400 24 V156 M450 24 V156 M500 24 V156 M550 24 V156"/>
-  <path class="f-stroke" stroke-width="1.5" d="M200 24 V156 H550"/>
-  <rect class="f-bar" x="200" y="42" width="311.7" height="28"/>
-  <text class="f-label f-ink" x="24" y="61">Cold microVM boot</text>
-  <rect class="f-bg" x="516" y="44" width="84" height="24"/>
-  <text class="f-num f-ink" x="520" y="61">6,234 ms</text>
-  <rect class="f-ink" x="200" y="98" width="9.5" height="28"/>
-  <text class="f-label f-ink" x="24" y="117">Snapshot restore</text>
-  <rect class="f-bg" x="214" y="100" width="166" height="28"/>
-  <text class="f-num f-ink" x="218" y="117">190 ms</text>
-  <text class="f-label f-ink" x="282" y="117" font-weight="600">33x faster</text>
-  <text class="f-num f-muted" x="200" y="176" text-anchor="middle">0</text>
-  <text class="f-num f-muted" x="300" y="176" text-anchor="middle">2,000</text>
-  <text class="f-num f-muted" x="400" y="176" text-anchor="middle">4,000</text>
-  <text class="f-num f-muted" x="500" y="176" text-anchor="middle">6,000</text>
-  <text class="f-small f-muted" x="375" y="198" text-anchor="middle">ms to boot isolated branch</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 318" width="100%" role="img" aria-labelledby="branchvm-title branchvm-desc">
+  <title id="branchvm-title">branchvm copy-on-write disk, RAM density, and snapshot boot benchmarks</title>
+  <desc>Three comparisons of branchvm against standard approaches. Disk clone: full rootfs copy writes 1.5+ GB, while branchvm XFS reflink clones in about 1 ms with 0 extra bytes upfront. Host RAM for 10 running 1 GiB branches: private copies take 10,240 MiB, while branchvm shared CoW RAM takes 620 MiB total (62 MiB per clone, 16.5x less). Boot time: cold microVM boot takes 6,234 ms, while snapshot restore takes 190 ms (33x faster, 1,111 ms first DB query). Below, workflow: 1 golden snapshot to N isolated microVMs to inspect and apply.</desc>
+
+  <text class="f-small f-muted" x="0" y="14" letter-spacing="0.06em">DISK CLONE PER BRANCH (XFS REFLINK COW)</text>
+  <text class="f-label f-ink" x="0" y="36">Full rootfs copy</text>
+  <rect class="f-bar" x="176" y="23" width="280" height="16" rx="2"/>
+  <text class="f-num f-muted" x="466" y="36">1.5+ GB written</text>
+  <text class="f-label f-ink" x="0" y="60" font-weight="600">branchvm reflink</text>
+  <rect class="f-ink" x="176" y="47" width="5" height="16" rx="2"/>
+  <text class="f-num f-ink" x="190" y="60">~1 ms · +0 B upfront</text>
+  <text class="f-small f-muted" x="356" y="60">(4 KB alloc on write)</text>
+
+  <line class="f-line" x1="0" y1="80" x2="640" y2="80"/>
+
+  <text class="f-small f-muted" x="0" y="100" letter-spacing="0.06em">HOST RAM AT 10 CONCURRENT 1 GIB BRANCHES (SHARED 4 KB PAGES)</text>
+  <text class="f-label f-ink" x="0" y="122">Private RAM copies</text>
+  <rect class="f-bar" x="176" y="109" width="280" height="16" rx="2"/>
+  <text class="f-num f-muted" x="466" y="122">10,240 MiB</text>
+  <text class="f-label f-ink" x="0" y="146" font-weight="600">branchvm CoW RAM</text>
+  <rect class="f-ink" x="176" y="133" width="17" height="16" rx="2"/>
+  <text class="f-num f-ink" x="202" y="146">620 MiB (62/clone)</text>
+  <text class="f-label f-ink" x="358" y="146" font-weight="600">16.5x less RAM</text>
+
+  <line class="f-line" x1="0" y1="166" x2="640" y2="166"/>
+
+  <text class="f-small f-muted" x="0" y="186" letter-spacing="0.06em">BOOT TIME TO SERVING ISOLATED BRANCH (124 SAMPLES)</text>
+  <text class="f-label f-ink" x="0" y="208">Cold microVM boot</text>
+  <rect class="f-bar" x="176" y="195" width="280" height="16" rx="2"/>
+  <text class="f-num f-muted" x="466" y="208">6,234 ms</text>
+  <text class="f-label f-ink" x="0" y="232" font-weight="600">Snapshot restore</text>
+  <rect class="f-ink" x="176" y="219" width="8.5" height="16" rx="2"/>
+  <text class="f-num f-ink" x="194" y="232">190 ms</text>
+  <text class="f-label f-ink" x="252" y="232" font-weight="600">33x faster</text>
+  <text class="f-small f-muted" x="330" y="232">(1,111 ms 1st DB query, uffd)</text>
+
+  <rect class="f-bg" x="1" y="262" width="186" height="48" rx="2"/>
+  <rect class="f-line" x="1" y="262" width="186" height="48" rx="2"/>
+  <text class="f-label f-ink" text-anchor="middle"><tspan x="94" y="283" font-weight="600">1 golden snapshot</tspan><tspan class="f-small f-muted" x="94" y="299">Dockerfile or OCI image</tspan></text>
+
+  <line class="f-stroke" x1="188" y1="286" x2="218" y2="286"/>
+  <path class="f-ink" d="M218 282 L226 286 L218 290 Z"/>
+
+  <rect class="f-bg" x="227" y="262" width="186" height="48" rx="2"/>
+  <rect class="f-line" x="227" y="262" width="186" height="48" rx="2"/>
+  <text class="f-label f-ink" text-anchor="middle"><tspan x="320" y="283" font-weight="600">N isolated branches</tspan><tspan class="f-small f-muted" x="320" y="299">netns · nftables · no keys</tspan></text>
+
+  <line class="f-stroke" x1="414" y1="286" x2="444" y2="286"/>
+  <path class="f-ink" d="M444 282 L452 286 L444 290 Z"/>
+
+  <rect class="f-bg" x="453" y="262" width="186" height="48" rx="2"/>
+  <rect class="f-line" x="453" y="262" width="186" height="48" rx="2"/>
+  <text class="f-label f-ink" text-anchor="middle"><tspan x="546" y="283" font-weight="600">Inspect &amp; apply</tspan><tspan class="f-small f-muted" x="546" y="299">logs · shell · forward · diff</tspan></text>
 </svg>
 </div>
 <div class="fig-narrow">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 192" width="100%" role="img" aria-labelledby="branchvm-narrow-title branchvm-narrow-desc">
-  <title id="branchvm-narrow-title">Firecracker microVM startup: cold boot vs snapshot restore</title>
-  <desc>Two horizontal bars on a 0 to 7,000 ms axis. Cold microVM boot takes 6,234 ms. Snapshot restore takes 190 ms, 33x faster.</desc>
-  <text class="f-label f-ink" x="0" y="18">Cold microVM boot</text>
-  <rect class="f-bar" x="0" y="26" width="267.17" height="28"/>
-  <text class="f-num f-ink" x="259" y="44.5" text-anchor="end">6,234 ms</text>
-  <text class="f-label f-ink" x="0" y="80">Snapshot restore</text>
-  <rect class="f-ink" x="0" y="88" width="8.14" height="28"/>
-  <text class="f-num f-ink" x="16" y="106.5">190 ms</text>
-  <text class="f-label f-ink" x="80" y="106.5" font-weight="600">33x faster</text>
-  <path class="f-stroke" stroke-width="1.5" d="M0 140 H300"/>
-  <path class="f-stroke" d="M0 140 V146 M85.7 140 V146 M171.4 140 V146 M257.1 140 V146"/>
-  <text class="f-num f-muted" x="0" y="160">0</text>
-  <text class="f-num f-muted" x="85.7" y="160" text-anchor="middle">2,000</text>
-  <text class="f-num f-muted" x="171.4" y="160" text-anchor="middle">4,000</text>
-  <text class="f-num f-muted" x="257.1" y="160" text-anchor="middle">6,000</text>
-  <text class="f-small f-muted" x="150" y="182" text-anchor="middle">ms to boot isolated branch</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 422" width="100%" role="img" aria-labelledby="branchvm-narrow-title branchvm-narrow-desc">
+  <title id="branchvm-narrow-title">branchvm copy-on-write disk, RAM density, and snapshot boot benchmarks</title>
+  <desc>Three comparisons of branchvm against standard approaches. Disk clone: 1.5+ GB copied vs about 1 ms and 0 bytes upfront via XFS reflink. Host RAM at 10 branches: 10,240 MiB private copies vs 620 MiB total (62 MiB per clone, 16.5x less). Boot time: 6,234 ms cold boot vs 190 ms snapshot restore (33x faster).</desc>
+
+  <text class="f-small f-muted" x="0" y="14" letter-spacing="0.06em">DISK CLONE (XFS REFLINK COW)</text>
+  <text class="f-label f-ink" x="0" y="34">Full rootfs copy</text>
+  <rect class="f-bar" x="0" y="42" width="240" height="16" rx="2"/>
+  <text class="f-num f-muted" x="248" y="54">1.5+ GB</text>
+  <text class="f-label f-ink" x="0" y="76" font-weight="600">branchvm reflink</text>
+  <rect class="f-ink" x="0" y="84" width="5" height="16" rx="2"/>
+  <text class="f-num f-ink" x="14" y="96">~1 ms · +0 B upfront</text>
+
+  <line class="f-line" x1="0" y1="114" x2="340" y2="114"/>
+
+  <text class="f-small f-muted" x="0" y="134" letter-spacing="0.06em">HOST RAM · 10 CONCURRENT 1 GIB BRANCHES</text>
+  <text class="f-label f-ink" x="0" y="154">Private RAM copies</text>
+  <rect class="f-bar" x="0" y="162" width="240" height="16" rx="2"/>
+  <text class="f-num f-muted" x="248" y="174">10,240 MiB</text>
+  <text class="f-label f-ink" x="0" y="196" font-weight="600">branchvm CoW RAM</text>
+  <rect class="f-ink" x="0" y="204" width="15" height="16" rx="2"/>
+  <text class="f-num f-ink" x="24" y="216">620 MiB (62/clone · 16.5x less)</text>
+
+  <line class="f-line" x1="0" y1="234" x2="340" y2="234"/>
+
+  <text class="f-small f-muted" x="0" y="254" letter-spacing="0.06em">BOOT TIME TO SERVING BRANCH</text>
+  <text class="f-label f-ink" x="0" y="274">Cold microVM boot</text>
+  <rect class="f-bar" x="0" y="282" width="240" height="16" rx="2"/>
+  <text class="f-num f-muted" x="248" y="294">6,234 ms</text>
+  <text class="f-label f-ink" x="0" y="316" font-weight="600">Snapshot restore</text>
+  <rect class="f-ink" x="0" y="324" width="7.5" height="16" rx="2"/>
+  <text class="f-num f-ink" x="16" y="336">190 ms · 33x faster</text>
+
+  <rect class="f-bg" x="1" y="362" width="338" height="50" rx="2"/>
+  <rect class="f-line" x="1" y="362" width="338" height="50" rx="2"/>
+  <text class="f-label f-ink" text-anchor="middle"><tspan x="170" y="383" font-weight="600">1 golden snapshot → N microVMs → apply</tspan><tspan class="f-small f-muted" x="170" y="400">Any Dockerfile/OCI · logs · shell · forward</tspan></text>
 </svg>
 </div>
 </div><!-- /fig-art -->
-          <figcaption>Median Firecracker microVM startup across 124 samples, with Linux page caches dropped before cold runs.</figcaption>
+          <figcaption>Measured across 124 samples on 4 arm64 CPUs / 6 GiB RAM (Firecracker v1.18.0), with Linux page caches dropped before cold runs.</figcaption>
         </figure>
         <dl class="stats">
-          <div><dt>190 ms</dt><dd>snapshot restore vs 6,234 ms cold boot (33x faster)</dd></div>
-          <div><dt>62 MiB</dt><dd>memory per clone at 10 branches vs 1,024 MiB private copies</dd></div>
-          <div><dt>6 / 6</dt><dd>live attacks blocked (keys, firewall, DNS exfil, CoW, entropy, teardown)</dd></div>
-          <div><dt>0</dt><dd>third-party Go dependencies in go.mod</dd></div>
+          <div><dt>~1 ms · +0 B</dt><dd>XFS reflink disk clone (4 KB blocks allocated on write)</dd></div>
+          <div><dt>62 MiB</dt><dd>RAM per clone at 10 up vs 1,024 MiB private copies (16.5x less)</dd></div>
+          <div><dt>190 ms</dt><dd>snapshot restore vs 6,234 ms cold boot (33x faster; 1,111 ms DB query)</dd></div>
+          <div><dt>6 / 6</dt><dd>live attacks blocked · 0 Go deps · any Dockerfile/OCI stack</dd></div>
         </dl>
         <p class="project-links">
           <a href="https://github.com/Heman10x-NGU/branchvm" target="_blank" rel="noopener"><span class="nw">GitHub<span class="ext" aria-hidden="true">↗</span></span></a>
