@@ -1,15 +1,14 @@
-// Theme toggle. The effective theme is the saved choice, or the system setting when nothing is saved.
-// Switching plays a short synthesized tick and, where the browser supports View Transitions,
-// reveals the new theme as a circle growing from the button.
+// Theme toggle. Always opens in dark mode first; visitors can switch to light mode
+// and their choice is saved locally. Switching plays a short synthesized tick and,
+// where supported, reveals the new theme as a circle growing from the button.
 (function () {
   var root = document.documentElement;
   var button = document.getElementById("theme-toggle");
-  var systemDark = window.matchMedia("(prefers-color-scheme: dark)");
   var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   var audio = null;
 
   function effectiveTheme() {
-    return root.dataset.theme || (systemDark.matches ? "dark" : "light");
+    return root.dataset.theme === "light" ? "light" : "dark";
   }
 
   function syncLabel() {
@@ -82,6 +81,5 @@
     });
   });
 
-  systemDark.addEventListener("change", syncLabel);
   syncLabel();
 })();

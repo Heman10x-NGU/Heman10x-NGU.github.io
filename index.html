@@ -1,12 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hemant Kumar</title>
 <meta name="description" content="Applied AI engineer at BNY. Inference optimization, C++ and Metal llama.cpp patches, pure-Go Firecracker microVMs, and calibrated small models (200K+ Hugging Face downloads).">
-<meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0b0a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0b0b0a">
 <meta property="og:title" content="Hemant Kumar, applied AI engineer">
 <meta property="og:description" content="Applied AI engineer at BNY. Inference optimization, C++ and Metal llama.cpp patches, pure-Go Firecracker microVMs, and calibrated small models (200K+ Hugging Face downloads).">
 <meta property="og:type" content="website">
@@ -21,10 +20,12 @@
 <script>
   try {
     var saved = localStorage.getItem("theme");
-    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
-  } catch (e) {}
+    document.documentElement.dataset.theme = saved === "light" ? "light" : "dark";
+  } catch (e) {
+    document.documentElement.dataset.theme = "dark";
+  }
 </script>
-<script src="theme.js?v=5" defer></script>
+<script src="theme.js?v=6" defer></script>
 <script src="motion.js?v=5" defer></script>
 <script src="sounds.js?v=6" defer></script>
 </head>
@@ -40,7 +41,7 @@
         <a href="#reading">Reading</a>
         <a href="#about">About</a>
       </nav>
-      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark theme">
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to light theme">
         <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
           <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/>
           <path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/>
@@ -58,7 +59,7 @@
       </figure>
       <img class="avatar" src="/hemant-avatar-halftone.webp" alt="Hemant Kumar" width="72" height="72">
       <h1>Hemant Kumar</h1>
-      <p class="lead">Applied AI engineer at BNY · Inference, systems, and small models · India</p>
+      <p class="lead">Applied AI engineer at BNY · Inference, systems, and small models</p>
       <p>I build AI systems end to end: inference engines, small calibrated models, isolated sandboxes, and eval harnesses. At BNY (since July 2024), I ship RAG assistants, agent workflows, MCP servers, and backend services for platforms moving about $100B a day.</p>
       <p>In public, my 151M model hit #1 open on JevBench with 200,101 Hugging Face downloads, and growing still. I also patch llama.cpp in C++ and Metal (284B MoE on 16 GB RAM; 15x faster Inkling at 32K), write pure-Go Firecracker microVMs, and merge fixes upstream in Supabase MCP.</p>
       <p class="links"><a href="https://github.com/Heman10x-NGU" target="_blank" rel="noopener"><span class="nw">GitHub<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="https://huggingface.co/heman10x" target="_blank" rel="noopener">Hugging <span class="nw">Face<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="https://x.com/heman10x" target="_blank" rel="noopener"><span class="nw">X<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="https://www.linkedin.com/in/heman10x/" target="_blank" rel="noopener"><span class="nw">LinkedIn<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="mailto:heman10x@gmail.com">Email</a></p>
@@ -84,7 +85,7 @@
           <p class="label">2026 · 424 stars · 200K+ HF downloads</p>
         </div>
         <p class="hook">A 151M model that makes typed decisions in 20 ms, beat models up to 230 times its size on JevBench, and crossed 200,101 Hugging Face downloads.</p>
-        <p class="project-body">Most automation asks a chat model for JSON, parses the string, and retries when it breaks. Verdict skips token generation. One forward pass over ModernBERT returns a typed choice, score, or yes/no with calibrated confidence, so deterministic code decides when to act and when to hand off to a person. Version 1.4 fixed three inference bugs without retraining and moved JevBench from 66.2 to 74.9 (#1 among open models on the 20 September leaderboard, ahead of 9B to 35B models, GPT-5.6 Luna, and Gemini 3.1 Flash-Lite), with an in-browser WebGPU engine in Verdict-open-jev. Verdict 2.0, trained in 8.8 hours on one 6 GB GTX 1660 Ti, beats TypeSafe's Jev and 421M Laya on typed-decisions at 0.0636 Brier score and a 4.76% option-flip rate across 2,918 perturbations.</p>
+        <p class="project-body">Most AI apps ask a chat model for JSON and retry when it breaks. Verdict skips writing text and returns a choice, score, or yes/no with confidence in one step, so normal code knows when to act and when to ask a person. It hit #1 among open models on JevBench with a browser demo, and Verdict 2.0 trained in 8.8 hours on a 6 GB laptop GPU.</p>
         <figure class="fig">
           <div class="fig-art" data-fig="verdict">
 <div class="fig-wide">
@@ -226,8 +227,7 @@
           <p class="label">2026 · Go / Firecracker KVM · $0/mo local</p>
         </div>
         <p class="hook">Give coding agents isolated local microVM sandboxes on your own machine, so you can test competing features in parallel with minimal RAM and near-zero disk cost.</p>
-        <p class="project-body">When you hit a hard refactor or want three agents trying different implementations at once, standard tools break: <code>git worktree</code> shares one Postgres port and host state, Docker cold-boots databases on a shared kernel, and cloud sandboxes bill per second for private repos. <code>branchvm</code> runs on your own hardware for $0/month across any stack via <code>branchvm.toml</code> (Dockerfile auto-build, OCI images, Postgres, Redis, custom services, or stateless apps). Boot one golden Firecracker microVM once, snapshot its live memory and disk, and fork N branches in parallel.</p>
-        <p class="project-body">XFS reflink clones the multi-gigabyte root disk in ~1 ms with 0 extra bytes upfront and allocates 4 KB blocks only on writes. Shared Copy-on-Write memory keeps 10 running 1 GiB branches inside 620 MiB total host RAM (62 MiB each vs 1,024 MiB private copies). Written in Go with zero third-party dependencies and a static guest PID 1 (<code>execd</code> over <code>AF_NETLINK</code>, no systemd), it adds delta file sync, <code>logs</code>, <code>diff</code>, interactive PTY <code>shell</code>, port <code>forward</code>, and <code>apply</code> behind per-branch <code>netns</code>, <code>cgroups v2</code>, an <code>nftables</code> default-drop firewall (blocking internet and raw DNS exfil), and a zero-MITM host LLM gateway. <code>branchvm verify</code> fires 6 live attacks and passes all 6.</p>
+        <p class="project-body">Running several coding agents on one repo breaks normal tools: git worktrees share one database, Docker restarts each copy from scratch, and cloud sandboxes charge per second. branchvm runs any Docker stack locally in isolated sandboxes for $0/month. Boot your app once, save a snapshot, and fork new copies in milliseconds using shared disk and memory. Your API keys stay on your laptop while each sandbox runs offline.</p>
         <figure class="fig">
           <div class="fig-art" data-fig="branchvm">
 <div class="fig-wide">
@@ -343,8 +343,8 @@
           <h3>inkling-lab</h3>
           <p class="label">2026 · C++ / Metal / llama.cpp</p>
         </div>
-        <p class="hook">15x faster 32K context on a 16 GB M4 Mac and three C++/Metal llama.cpp patches for Thinking Machines' Inkling 2 Mini (26.4B looped MoE).</p>
-        <p class="project-body">I built this lab within 48 hours of Inkling 2 Mini's release. At default batch size, a 32K context allocates a 3,404 MiB working buffer, pushes the 7.35 GiB model into swap, and drops decode to 1.2 tok/s. Setting <code>-b 64 -ub 64</code> cuts that buffer 8x to 425 MiB and restores 18.4 tok/s (18.1 tok/s at 65K, and a 26K-token code prompt inside 8.4 GB RAM). I wrote three C++/Metal patches for llama.cpp: per-node Metal GPU timing (<code>metal_profile.patch</code>), a single-load activation and loop-control runner (<code>inkscope.patch</code>), and three bit-exact graph edits that cut 893 GPU dispatches per token. I also probed the official checkpoint over partial HTTP range requests (0.0008 mean expert cosine, 45 to 57% attention rank, 28 near-duplicate router pairs) and measured loop-skipping perplexity and closed-form fact-editing trade-offs.</p>
+        <p class="hook">15x faster long-context speed on a 16 GB MacBook Air and three llama.cpp patches for Thinking Machines' Inkling 2 Mini (26.4B looped MoE).</p>
+        <p class="project-body">Built within 48 hours of Inkling 2 Mini's release. On a 16 GB Mac, long prompts overflowed RAM onto disk and slowed the model to 1.2 tokens a second. Cutting its temporary memory 8x kept it in RAM and restored 18.4 tokens a second. I also patched llama.cpp to measure layer speed, cut 893 extra GPU steps per token with identical output, and inspect how its weights work.</p>
         <figure class="fig">
           <div class="fig-art" data-fig="inkling-lab">
 <div class="fig-wide">
@@ -410,8 +410,8 @@
           <h3>expert-stream</h3>
           <p class="label">2026 · C / C++ / llama.cpp</p>
         </div>
-        <p class="hook">A 284B MoE model generating text on a 16 GB laptop against a 96 GB memory floor, with byte-identical greedy output.</p>
-        <p class="project-body">DeepSeek V4-Flash-0731 takes 82.5 GB on disk (1.56 bits per weight), and each token routes through 6 of 256 experts across 43 layers (1.649 GiB read per token). Stock llama.cpp crashes after two tokens on a 16 GB Windows laptop with a 6 GB GTX 1660 Ti. Adding a hard Windows working-set cap (<code>SetProcessWorkingSetSizeEx</code>) enables unbounded generation, and replacing single-page mmap faults with batched overlapped unbuffered <code>ReadFile</code> I/O lifts read throughput from 469 to 801 MB/s and cuts prompt wall time from 124.0 s to 95.1 s with byte-identical output. A bounded 3.4 GB LRU expert arena reaches 36.0% reuse over 32 tokens with zero failed reads, and controlled runs with random-matrix and batching baselines rule out ten caching and sparsity shortcuts (PowerInfer, rank-64 sketches, Saguaro fan-out, and 1-token lookahead).</p>
+        <p class="hook">A 284B model running on a 16 GB laptop against a 96 GB memory requirement, with identical output to stock llama.cpp.</p>
+        <p class="project-body">DeepSeek V4-Flash is 82.5 GB on disk, so stock llama.cpp crashes after two tokens on a 16 GB laptop. Since each token only needs 6 of 256 experts per layer, my engine caps RAM and streams just those active slices from the SSD. That cuts prompt time from 124 to 95 seconds with identical output, caches 36% of repeat reads, and rules out ten common memory shortcuts.</p>
         <figure class="fig">
           <div class="fig-art" data-fig="expert-stream">
 <div class="fig-wide">
@@ -516,7 +516,7 @@
           <p class="label">2026 · Python</p>
         </div>
         <p class="hook">Memory for long-running coding agents. Compact the context, keep the evidence.</p>
-        <p class="project-body">When an agent compacts its context, the summary drops the details it needs an hour later, like the exact name of a function. FractalMem stores redacted events in SQLite, builds a hierarchical summary that only appends, so the prompt prefix stays stable for caching, and lets the agent search exact symbols and text over MCP.</p>
+        <p class="project-body">When a coding agent summarizes a long chat, it drops details it needs an hour later, like an exact function name. FractalMem saves clean logs in SQLite, grows a layered summary without breaking prompt caching, and lets the agent look up exact names and text over MCP.</p>
         <figure class="fig">
           <div class="fig-art" data-fig="fractalmem">
 <div class="fig-wide">
