@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = "dark";
   }
 </script>
-<script src="theme.js?v=7" defer></script>
+<script src="theme.js?v=8" defer></script>
 <script src="motion.js?v=5" defer></script>
 <script src="sounds.js?v=6" defer></script>
 </head>
@@ -38,9 +38,9 @@
     <div class="header-right">
       <nav class="site-nav" aria-label="Primary">
         <a href="#work">Work</a>
-        <a href="#open-source">Open source</a>
         <a href="#writing">Writing</a>
-        <a href="#reading">Reading</a>
+        <a href="#open-source">Open source</a>
+        <a href="#papers">Papers</a>
         <a href="#about">About</a>
       </nav>
       <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to light theme">
@@ -61,18 +61,24 @@
       </figure>
       <img class="avatar" src="/hemant-avatar-halftone.webp" alt="Hemant Kumar" width="72" height="72">
       <h1>Hemant Kumar</h1>
-      <p class="lead">Applied AI engineer at BNY · Inference, systems, and small models</p>
-      <p>I build AI systems end to end: inference engines, open-source decision models, isolated sandboxes, and eval harnesses. In Applied AI at BNY (since July 2024), I have shipped agentic RAG systems, multi-agent workflows, MCP servers, and backend services, and I help maintain high-throughput financial platforms moving about $100B a day.</p>
-      <p>Outside work, my open-source decision model hit #1 open on JevBench with 254,187 Hugging Face downloads, and growing still. I also patch llama.cpp in C++ and Metal (running a 284B MoE on 16 GB RAM and speeding up Inkling 15x at 32K context), build pure-Go Firecracker microVMs, and contribute upstream to vLLM, Kubernetes agent-sandbox, DeepMind formal-conjectures, and Supabase.</p>
+      <p class="lead">AI systems engineer · Inference, calibrated small models, and agent sandboxes</p>
+      <p>I build AI systems end to end: inference engines, open-source decision models, isolated microVM sandboxes, and evaluation harnesses. By day, I work in Applied AI at BNY on agentic RAG, multi-agent tooling, and high-throughput financial platforms.</p>
+      <p>Outside work, I train small models on laptop hardware, patch llama.cpp in C++ and Metal, build pure-Go Firecracker sandboxes, and fix bugs upstream in inference and agent infrastructure.</p>
       <p class="links"><a href="https://github.com/Heman10x-NGU" target="_blank" rel="noopener"><span class="nw">GitHub<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="https://huggingface.co/heman10x" target="_blank" rel="noopener">Hugging <span class="nw">Face<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="https://x.com/heman10x" target="_blank" rel="noopener"><span class="nw">X<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="https://www.linkedin.com/in/heman10x/" target="_blank" rel="noopener"><span class="nw">LinkedIn<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="mailto:heman10x@gmail.com">Email</a></p>
+
+      <dl class="stats">
+        <div><dt>254,187+</dt><dd>Hugging Face downloads, and growing still</dd></div>
+        <div><dt>41.7K</dt><dd>views on Sandboxes from Zero to One</dd></div>
+        <div><dt>~$100B / day</dt><dd>financial platforms supported at BNY</dd></div>
+        <div><dt>vLLM · K8s</dt><dd>merged upstream fixes (+ DeepMind, Supabase)</dd></div>
+      </dl>
 
       <div class="now">
         <p class="label">Now · December 2026</p>
         <dl class="rows">
-          <div><dt class="label">Writing</dt><dd><a href="writing/sandboxes-from-zero-to-one/">Sandboxes from Zero to One</a> (41.7K views on X), a first-principles walkthrough of Linux isolation, Firecracker microVMs, and Copy-on-Write snapshots.</dd></div>
-          <div><dt class="label">Open source</dt><dd>Contributing upstream to <a href="https://github.com/vllm-project/vllm/pull/70511" target="_blank" rel="noopener"><span class="nw">vLLM<span class="ext" aria-hidden="true">↗</span></span></a>, <a href="https://github.com/kubernetes-sigs/agent-sandbox/pull/2442" target="_blank" rel="noopener">Kubernetes <span class="nw">agent-sandbox<span class="ext" aria-hidden="true">↗</span></span></a>, <a href="https://github.com/google-deepmind/formal-conjectures/pull/8470" target="_blank" rel="noopener">DeepMind <span class="nw">formal-conjectures<span class="ext" aria-hidden="true">↗</span></span></a>, and <a href="https://github.com/supabase/mcp/pulls?q=is%3Apr+author%3AHeman10x-NGU+is%3Amerged" target="_blank" rel="noopener">Supabase <span class="nw">MCP<span class="ext" aria-hidden="true">↗</span></span></a>, with more fixes in review across vLLM, SGLang, and llama.cpp.</dd></div>
-          <div><dt class="label">Building</dt><dd>branchvm (local Firecracker microVMs for any Dockerfile/OCI stack) and C++/Metal patches for Inkling 2 Mini.</dd></div>
-          <div><dt class="label">Focus</dt><dd>Calibrated small models, looped MoE inference on tight RAM, and agent sandboxing.</dd></div>
+          <div><dt class="label">Published</dt><dd><a href="writing/sandboxes-from-zero-to-one/">Sandboxes from Zero to One</a>, a first-principles walkthrough of Linux isolation, Firecracker microVMs, and Copy-on-Write snapshots.</dd></div>
+          <div><dt class="label">In review</dt><dd>Open fixes across vLLM, SGLang, llama.cpp, NVIDIA Dynamo, and DeepMind formal-conjectures.</dd></div>
+          <div><dt class="label">Focus</dt><dd>Looped MoE inference on tight RAM, agent containment, and calibrated small models.</dd></div>
         </dl>
       </div>
     </div>
@@ -217,10 +223,10 @@
           <div><dt>8.8 h</dt><dd>fine-tuning on one 6 GB GTX 1660 Ti ($0 cloud spend)</dd></div>
         </dl>
         <p class="project-links">
+          <a href="https://heman10x-ngu.github.io/openJev-verdict-2.0/" target="_blank" rel="noopener">Project <span class="nw">page<span class="ext" aria-hidden="true">↗</span></span></a>
           <a href="https://github.com/Heman10x-NGU/openJev-verdict-2.0" target="_blank" rel="noopener">Verdict 2.0 on <span class="nw">GitHub<span class="ext" aria-hidden="true">↗</span></span></a>
           <a href="https://github.com/Heman10x-NGU/Verdict-open-jev" target="_blank" rel="noopener">Verdict 1.4 (WebGPU) on <span class="nw">GitHub<span class="ext" aria-hidden="true">↗</span></span></a>
           <a href="https://huggingface.co/heman10x/rlcd-modernbert-151m" target="_blank" rel="noopener">Hugging <span class="nw">Face<span class="ext" aria-hidden="true">↗</span></span></a>
-          <a href="https://heman10x-ngu.github.io/openJev-verdict-2.0/" target="_blank" rel="noopener">Project <span class="nw">page<span class="ext" aria-hidden="true">↗</span></span></a>
         </p>
       </article>
 
@@ -513,378 +519,6 @@
           <a href="https://github.com/Heman10x-NGU/expert-stream" target="_blank" rel="noopener"><span class="nw">GitHub<span class="ext" aria-hidden="true">↗</span></span></a>
         </p>
       </article>
-
-      <article class="project" id="p-fractalmem">
-        <div class="project-head">
-          <h3>FractalMem</h3>
-          <p class="label">2026 · Python</p>
-        </div>
-        <p class="hook">Memory for long-running coding agents. Compact the context, keep the evidence.</p>
-        <p class="project-body">When a coding agent summarizes a long chat, it drops details it needs an hour later, like an exact function name. FractalMem saves clean logs in SQLite, grows a layered summary without breaking prompt caching, and lets the agent look up exact names and text over MCP.</p>
-        <figure class="fig">
-          <div class="fig-art" data-fig="fractalmem">
-<div class="fig-wide">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="100%" role="img">
-  <title>Fractalmem mechanism</title>
-  <desc>Three agent sessions and an agent hook feed the fractald daemon, which owns all writes. The daemon appends to a summary tree and to a SQLite database with FTS5 full-text search that stores redacted events. The MCP tool search_symbols_and_text reads from that database.</desc>
-  <rect class="f-bg" x="24" y="46" width="150" height="44" rx="4"/>
-  <rect class="f-line" x="24" y="46" width="150" height="44" rx="4" stroke-width="1.5"/>
-  <text class="f-label f-ink" x="36" y="73">agent session 1</text>
-  <rect class="f-bg" x="24" y="128" width="150" height="44" rx="4"/>
-  <rect class="f-line" x="24" y="128" width="150" height="44" rx="4" stroke-width="1.5"/>
-  <text class="f-label f-ink" x="36" y="155">agent session 2</text>
-  <rect class="f-bg" x="24" y="210" width="150" height="44" rx="4"/>
-  <rect class="f-line" x="24" y="210" width="150" height="44" rx="4" stroke-width="1.5"/>
-  <text class="f-label f-ink" x="36" y="237">agent hook</text>
-  <path class="f-stroke" stroke-width="1.5" d="M174 68 H198 V232 M174 150 H213 M174 232 H198"/>
-  <path class="f-ink" d="M213 146.5 L220 150 L213 153.5 Z"/>
-  <rect class="f-bg" x="220" y="112" width="140" height="76" rx="4"/>
-  <rect class="f-stroke" x="220" y="112" width="140" height="76" rx="4" stroke-width="1.5"/>
-  <text class="f-label f-ink" x="232" y="145">fractald daemon</text>
-  <text class="f-small f-muted" x="232" y="163">owns all writes</text>
-  <path class="f-stroke" stroke-width="1.5" d="M360 134 H382 V105 H397 M360 166 H382 V214 H397"/>
-  <path class="f-ink" d="M397 101.5 L404 105 L397 108.5 Z"/>
-  <path class="f-ink" d="M397 210.5 L404 214 L397 217.5 Z"/>
-  <text class="f-label f-ink" x="404" y="24">summary tree (append-only)</text>
-  <path class="f-stroke" stroke-width="1.5" d="M500 74 V84 H436 V94 M500 84 H564 V94 M436 116 V127 H420 V133 M436 127 H452 V133 M564 116 V127 H548 V133 M564 127 H580 V133"/>
-  <rect class="f-stroke" x="458" y="50" width="84" height="24" rx="4" stroke-width="1.5"/>
-  <rect class="f-stroke" x="404" y="94" width="64" height="22" rx="4" stroke-width="1.5"/>
-  <rect class="f-stroke" x="532" y="94" width="64" height="22" rx="4" stroke-width="1.5"/>
-  <circle class="f-bar" cx="420" cy="138" r="5"/>
-  <circle class="f-bar" cx="452" cy="138" r="5"/>
-  <circle class="f-bar" cx="548" cy="138" r="5"/>
-  <circle class="f-bar" cx="580" cy="138" r="5"/>
-  <path class="f-stroke" stroke-width="1.5" d="M404 196 A45 8 0 0 1 494 196 A45 8 0 0 1 404 196 Z M404 196 V232 A45 8 0 0 0 494 232 V196"/>
-  <text class="f-label f-ink" x="510" y="210">SQLite + FTS5</text>
-  <text class="f-small f-muted" x="510" y="226">redacted events</text>
-  <path class="f-stroke" stroke-width="1.5" d="M449 240 V249"/>
-  <path class="f-ink" d="M445.5 249 L449 256 L452.5 249 Z"/>
-  <rect class="f-ink" x="392" y="256" width="224" height="28" rx="4"/>
-  <text class="f-label f-bg" x="404" y="275">MCP: search_symbols_and_text</text>
-</svg>
-</div>
-<div class="fig-narrow">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 428" width="100%" role="img">
-  <title>Fractalmem mechanism</title>
-  <desc>Three agent sessions and an agent hook feed the fractald daemon, which owns all writes. The daemon appends to a summary tree and to a SQLite database with FTS5 full-text search that stores redacted events. The MCP tool search_symbols_and_text reads from that database.</desc>
-
-  <rect class="f-bg" x="1" y="8" width="296" height="34" rx="4"/>
-  <rect class="f-line" x="1" y="8" width="296" height="34" rx="4" stroke-width="1.5"/>
-  <text class="f-label f-ink" x="149" y="30" text-anchor="middle">agent session 1</text>
-  <rect class="f-bg" x="1" y="50" width="296" height="34" rx="4"/>
-  <rect class="f-line" x="1" y="50" width="296" height="34" rx="4" stroke-width="1.5"/>
-  <text class="f-label f-ink" x="149" y="72" text-anchor="middle">agent session 2</text>
-  <rect class="f-bg" x="1" y="92" width="296" height="34" rx="4"/>
-  <rect class="f-line" x="1" y="92" width="296" height="34" rx="4" stroke-width="1.5"/>
-  <text class="f-label f-ink" x="149" y="114" text-anchor="middle">agent hook</text>
-  <path class="f-stroke" stroke-width="1.5" d="M297 25 H320 V150 H170 V152 M297 67 H320 M297 109 H320"/>
-  <path class="f-ink" d="M165 152 H175 L170 160 Z"/>
-
-  <rect class="f-bg" x="1" y="160" width="338" height="56" rx="4"/>
-  <rect class="f-stroke" x="1" y="160" width="338" height="56" rx="4" stroke-width="1.5"/>
-  <text class="f-label f-ink" x="170" y="184" text-anchor="middle">fractald daemon</text>
-  <text class="f-small f-muted" x="170" y="201" text-anchor="middle">owns all writes</text>
-
-  <path class="f-stroke" stroke-width="1.5" d="M170 216 V229 H94 V234 M170 229 H270 V234"/>
-  <path class="f-ink" d="M90.5 234 L94 241 L97.5 234 Z"/>
-  <path class="f-ink" d="M266.5 234 L270 241 L273.5 234 Z"/>
-
-  <text class="f-label f-ink" x="0" y="256">summary tree (append-only)</text>
-  <path class="f-stroke" stroke-width="1.5" d="M94 304 V314 H48 V324 M94 314 H140 V324 M48 346 V357 H32 V363 M48 357 H64 V363 M140 346 V357 H124 V363 M140 357 H156 V363"/>
-  <rect class="f-stroke" x="52" y="280" width="84" height="24" rx="4" stroke-width="1.5"/>
-  <rect class="f-stroke" x="16" y="324" width="64" height="22" rx="4" stroke-width="1.5"/>
-  <rect class="f-stroke" x="108" y="324" width="64" height="22" rx="4" stroke-width="1.5"/>
-  <circle class="f-bar" cx="32" cy="368" r="5"/>
-  <circle class="f-bar" cx="64" cy="368" r="5"/>
-  <circle class="f-bar" cx="124" cy="368" r="5"/>
-  <circle class="f-bar" cx="156" cy="368" r="5"/>
-
-  <path class="f-stroke" stroke-width="1.5" d="M210 249 A60 8 0 0 1 330 249 A60 8 0 0 1 210 249 Z M210 249 V289 A60 8 0 0 0 330 289 V249"/>
-  <text class="f-label f-ink" x="270" y="271" text-anchor="middle">SQLite + FTS5</text>
-  <text class="f-small f-muted" x="270" y="288" text-anchor="middle">redacted events</text>
-  <path class="f-stroke" stroke-width="1.5" d="M270 297 V383"/>
-  <path class="f-ink" d="M266.5 383 L270 390 L273.5 383 Z"/>
-
-  <rect class="f-ink" x="1" y="390" width="338" height="30" rx="4"/>
-  <text class="f-label f-bg" x="170" y="410" text-anchor="middle">MCP: search_symbols_and_text</text>
-</svg>
-</div>
-</div><!-- /fig-art -->
-          <figcaption>Hooks send events to one daemon. The daemon owns writes, builds the summary tree, and serves search over MCP.</figcaption>
-        </figure>
-        <dl class="stats">
-          <div><dt>97.83%</dt><dd>session recall@10 on LongMemEval (cleaned oracle, 470 questions)</dd></div>
-          <div><dt>1,000/1,000</dt><dd>exact-symbol top matches, p99 query 0.03 ms</dd></div>
-          <div><dt>99.47%</dt><dd>of 30,000 turns kept the byte prefix, zero violations</dd></div>
-          <div><dt>0</dt><dd>API keys needed; it runs offline</dd></div>
-        </dl>
-        <p class="project-links">
-          <a href="https://github.com/Heman10x-NGU/fractal-mem" target="_blank" rel="noopener"><span class="nw">GitHub<span class="ext" aria-hidden="true">↗</span></span></a>
-        </p>
-      </article>
-
-      <article class="project" id="p-nanoserve">
-        <div class="project-head">
-          <h3>nanoserve</h3>
-          <p class="label">2026 · Python / MLX</p>
-        </div>
-        <p class="hook">A small inference engine for Apple Silicon with continuous batching, prefix caching, and OpenAI-compatible streaming.</p>
-        <p class="project-body">Running one prompt locally is easy. Serving overlapping requests is where the real problems are: who owns the KV cache, when to reuse a prefix, and how to schedule. nanoserve is my answer in MLX, measured on an M4 with Qwen2.5-0.5B.</p>
-        <figure class="fig">
-          <div class="fig-art" data-fig="nanoserve">
-<div class="fig-wide">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" width="100%" role="img">
-  <title>Time to first token, cold prefix and warm prefix</title>
-  <desc>Two horizontal bars share a 0 to 250 ms axis. The cold prefix takes 240.50 ms to first token. The warm prefix with cache takes 77.76 ms, which is 67.7% faster.</desc>
-  <path class="f-line" d="M270 24 V156 M340 24 V156 M410 24 V156 M480 24 V156 M550 24 V156"/>
-  <path class="f-stroke" stroke-width="1.5" d="M200 24 V156 H550"/>
-  <rect class="f-bar" x="200" y="42" width="336.7" height="28"/>
-  <text class="f-label f-ink" x="24" y="61">Cold prefix</text>
-  <rect class="f-bg" x="540" y="44" width="76" height="24"/>
-  <text class="f-num f-ink" x="544" y="61">240.50 ms</text>
-  <rect class="f-ink" x="200" y="98" width="108.86" height="28"/>
-  <text class="f-label f-ink" x="24" y="117">Warm prefix (cached)</text>
-  <rect class="f-bg" x="312" y="100" width="180" height="28"/>
-  <text class="f-num f-ink" x="317" y="117">77.76 ms</text>
-  <text class="f-label f-ink" x="388" y="117" font-weight="600">67.7% faster</text>
-  <text class="f-num f-muted" x="200" y="176" text-anchor="middle">0</text>
-  <text class="f-num f-muted" x="270" y="176" text-anchor="middle">50</text>
-  <text class="f-num f-muted" x="340" y="176" text-anchor="middle">100</text>
-  <text class="f-num f-muted" x="410" y="176" text-anchor="middle">150</text>
-  <text class="f-num f-muted" x="480" y="176" text-anchor="middle">200</text>
-  <text class="f-num f-muted" x="550" y="176" text-anchor="middle">250</text>
-  <text class="f-small f-muted" x="375" y="198" text-anchor="middle">ms to first token</text>
-</svg>
-</div>
-<div class="fig-narrow">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 192" width="100%" role="img">
-  <title>Time to first token, cold prefix and warm prefix</title>
-  <desc>Two horizontal bars share a 0 to 250 ms axis. The cold prefix takes 240.50 ms to first token. The warm prefix with cache takes 77.76 ms, which is 67.7% faster.</desc>
-  <text class="f-label f-ink" x="0" y="18">Cold prefix</text>
-  <rect class="f-bar" x="0" y="26" width="288.6" height="28"/>
-  <text class="f-num f-ink" x="280.6" y="44.5" text-anchor="end">240.50 ms</text>
-  <text class="f-label f-ink" x="0" y="80">Warm prefix (cached)</text>
-  <rect class="f-ink" x="0" y="88" width="93.31" height="28"/>
-  <text class="f-num f-bg" x="85.31" y="106.5" text-anchor="end">77.76 ms</text>
-  <text class="f-label f-ink" x="103.31" y="106.68" font-weight="600">67.7% faster</text>
-  <path class="f-stroke" stroke-width="1.5" d="M0 140 H300"/>
-  <path class="f-stroke" d="M0 140 V146 M60 140 V146 M120 140 V146 M180 140 V146 M240 140 V146 M300 140 V146"/>
-  <text class="f-num f-muted" x="0" y="160">0</text>
-  <text class="f-num f-muted" x="60" y="160" text-anchor="middle">50</text>
-  <text class="f-num f-muted" x="120" y="160" text-anchor="middle">100</text>
-  <text class="f-num f-muted" x="180" y="160" text-anchor="middle">150</text>
-  <text class="f-num f-muted" x="240" y="160" text-anchor="middle">200</text>
-  <text class="f-num f-muted" x="300" y="160" text-anchor="middle">250</text>
-  <text class="f-small f-muted" x="150" y="182" text-anchor="middle">ms to first token</text>
-</svg>
-</div>
-</div><!-- /fig-art -->
-          <figcaption>Median time to first token with a 576-token prefix, cold versus warm cache, on an M4.</figcaption>
-        </figure>
-        <dl class="stats">
-          <div><dt>63.94 ms</dt><dd>median TTFT on short single requests (10 runs)</dd></div>
-          <div><dt>67.7%</dt><dd>faster first token on a warm 576-token prefix (77.76 ms)</dd></div>
-          <div><dt>178.79 tok/s</dt><dd>median, vs 173.50 for mlx_lm.generate</dd></div>
-          <div><dt>80.76 ms</dt><dd>p95 first token at 8 concurrent requests</dd></div>
-        </dl>
-        <p class="project-links">
-          <a href="https://github.com/Heman10x-NGU/nanoserve" target="_blank" rel="noopener"><span class="nw">GitHub<span class="ext" aria-hidden="true">↗</span></span></a>
-        </p>
-      </article>
-
-      <article class="project" id="p-threadgraph">
-        <div class="project-head">
-          <h3>ThreadGraph</h3>
-          <p class="label">2026 · Go</p>
-        </div>
-        <p class="hook">Finds goroutine leaks and deadlocks from execution traces. It caught 64 of 68 real bugs.</p>
-        <p class="project-body">Go concurrency bugs depend on scheduling, so tests pass and reviewers miss them. ThreadGraph reads a runtime trace, rebuilds which goroutine spawned and blocked which, and runs leak, lock-cycle, and channel analyses. It needs no instrumentation.</p>
-        <figure class="fig">
-          <div class="fig-art" data-fig="threadgraph">
-<div class="fig-wide">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" width="100%" role="img">
-  <title>Detection of 68 GoBench GoKer blocking bugs: 64 detected, 4 missed</title>
-  <desc>A grid of 68 dots, 17 columns by 4 rows, one dot per blocking bug. The 64 filled dots are detected. The 4 outlined dots at the end of the last row are missed.</desc>
-  <circle cx="48" cy="30" r="9" class="f-ink"/>
-  <circle cx="82" cy="30" r="9" class="f-ink"/>
-  <circle cx="116" cy="30" r="9" class="f-ink"/>
-  <circle cx="150" cy="30" r="9" class="f-ink"/>
-  <circle cx="184" cy="30" r="9" class="f-ink"/>
-  <circle cx="218" cy="30" r="9" class="f-ink"/>
-  <circle cx="252" cy="30" r="9" class="f-ink"/>
-  <circle cx="286" cy="30" r="9" class="f-ink"/>
-  <circle cx="320" cy="30" r="9" class="f-ink"/>
-  <circle cx="354" cy="30" r="9" class="f-ink"/>
-  <circle cx="388" cy="30" r="9" class="f-ink"/>
-  <circle cx="422" cy="30" r="9" class="f-ink"/>
-  <circle cx="456" cy="30" r="9" class="f-ink"/>
-  <circle cx="490" cy="30" r="9" class="f-ink"/>
-  <circle cx="524" cy="30" r="9" class="f-ink"/>
-  <circle cx="558" cy="30" r="9" class="f-ink"/>
-  <circle cx="592" cy="30" r="9" class="f-ink"/>
-  <circle cx="48" cy="64" r="9" class="f-ink"/>
-  <circle cx="82" cy="64" r="9" class="f-ink"/>
-  <circle cx="116" cy="64" r="9" class="f-ink"/>
-  <circle cx="150" cy="64" r="9" class="f-ink"/>
-  <circle cx="184" cy="64" r="9" class="f-ink"/>
-  <circle cx="218" cy="64" r="9" class="f-ink"/>
-  <circle cx="252" cy="64" r="9" class="f-ink"/>
-  <circle cx="286" cy="64" r="9" class="f-ink"/>
-  <circle cx="320" cy="64" r="9" class="f-ink"/>
-  <circle cx="354" cy="64" r="9" class="f-ink"/>
-  <circle cx="388" cy="64" r="9" class="f-ink"/>
-  <circle cx="422" cy="64" r="9" class="f-ink"/>
-  <circle cx="456" cy="64" r="9" class="f-ink"/>
-  <circle cx="490" cy="64" r="9" class="f-ink"/>
-  <circle cx="524" cy="64" r="9" class="f-ink"/>
-  <circle cx="558" cy="64" r="9" class="f-ink"/>
-  <circle cx="592" cy="64" r="9" class="f-ink"/>
-  <circle cx="48" cy="98" r="9" class="f-ink"/>
-  <circle cx="82" cy="98" r="9" class="f-ink"/>
-  <circle cx="116" cy="98" r="9" class="f-ink"/>
-  <circle cx="150" cy="98" r="9" class="f-ink"/>
-  <circle cx="184" cy="98" r="9" class="f-ink"/>
-  <circle cx="218" cy="98" r="9" class="f-ink"/>
-  <circle cx="252" cy="98" r="9" class="f-ink"/>
-  <circle cx="286" cy="98" r="9" class="f-ink"/>
-  <circle cx="320" cy="98" r="9" class="f-ink"/>
-  <circle cx="354" cy="98" r="9" class="f-ink"/>
-  <circle cx="388" cy="98" r="9" class="f-ink"/>
-  <circle cx="422" cy="98" r="9" class="f-ink"/>
-  <circle cx="456" cy="98" r="9" class="f-ink"/>
-  <circle cx="490" cy="98" r="9" class="f-ink"/>
-  <circle cx="524" cy="98" r="9" class="f-ink"/>
-  <circle cx="558" cy="98" r="9" class="f-ink"/>
-  <circle cx="592" cy="98" r="9" class="f-ink"/>
-  <circle cx="48" cy="132" r="9" class="f-ink"/>
-  <circle cx="82" cy="132" r="9" class="f-ink"/>
-  <circle cx="116" cy="132" r="9" class="f-ink"/>
-  <circle cx="150" cy="132" r="9" class="f-ink"/>
-  <circle cx="184" cy="132" r="9" class="f-ink"/>
-  <circle cx="218" cy="132" r="9" class="f-ink"/>
-  <circle cx="252" cy="132" r="9" class="f-ink"/>
-  <circle cx="286" cy="132" r="9" class="f-ink"/>
-  <circle cx="320" cy="132" r="9" class="f-ink"/>
-  <circle cx="354" cy="132" r="9" class="f-ink"/>
-  <circle cx="388" cy="132" r="9" class="f-ink"/>
-  <circle cx="422" cy="132" r="9" class="f-ink"/>
-  <circle cx="456" cy="132" r="9" class="f-ink"/>
-  <circle cx="490" cy="132" r="8.25" class="f-stroke" fill="none" stroke-width="1.5"/>
-  <circle cx="524" cy="132" r="8.25" class="f-stroke" fill="none" stroke-width="1.5"/>
-  <circle cx="558" cy="132" r="8.25" class="f-stroke" fill="none" stroke-width="1.5"/>
-  <circle cx="592" cy="132" r="8.25" class="f-stroke" fill="none" stroke-width="1.5"/>
-  <circle cx="48" cy="173" r="6" class="f-ink"/>
-  <text x="62" y="178" class="f-label f-ink">detected (64)</text>
-  <circle cx="172" cy="173" r="5.25" class="f-stroke" fill="none" stroke-width="1.5"/>
-  <text x="186" y="178" class="f-label f-muted">missed (4)</text>
-</svg>
-</div>
-<div class="fig-narrow">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 248" width="100%" role="img">
-  <title>Detection of 68 GoBench GoKer blocking bugs: 64 detected, 4 missed</title>
-  <desc>A grid of 68 dots, 10 columns by 7 rows, one dot per blocking bug. The 64 filled dots are detected. The 4 outlined dots at the end of the last row are missed.</desc>
-  <circle cx="12" cy="12" r="9" class="f-ink"/>
-  <circle cx="42" cy="12" r="9" class="f-ink"/>
-  <circle cx="72" cy="12" r="9" class="f-ink"/>
-  <circle cx="102" cy="12" r="9" class="f-ink"/>
-  <circle cx="132" cy="12" r="9" class="f-ink"/>
-  <circle cx="162" cy="12" r="9" class="f-ink"/>
-  <circle cx="192" cy="12" r="9" class="f-ink"/>
-  <circle cx="222" cy="12" r="9" class="f-ink"/>
-  <circle cx="252" cy="12" r="9" class="f-ink"/>
-  <circle cx="282" cy="12" r="9" class="f-ink"/>
-  <circle cx="12" cy="42" r="9" class="f-ink"/>
-  <circle cx="42" cy="42" r="9" class="f-ink"/>
-  <circle cx="72" cy="42" r="9" class="f-ink"/>
-  <circle cx="102" cy="42" r="9" class="f-ink"/>
-  <circle cx="132" cy="42" r="9" class="f-ink"/>
-  <circle cx="162" cy="42" r="9" class="f-ink"/>
-  <circle cx="192" cy="42" r="9" class="f-ink"/>
-  <circle cx="222" cy="42" r="9" class="f-ink"/>
-  <circle cx="252" cy="42" r="9" class="f-ink"/>
-  <circle cx="282" cy="42" r="9" class="f-ink"/>
-  <circle cx="12" cy="72" r="9" class="f-ink"/>
-  <circle cx="42" cy="72" r="9" class="f-ink"/>
-  <circle cx="72" cy="72" r="9" class="f-ink"/>
-  <circle cx="102" cy="72" r="9" class="f-ink"/>
-  <circle cx="132" cy="72" r="9" class="f-ink"/>
-  <circle cx="162" cy="72" r="9" class="f-ink"/>
-  <circle cx="192" cy="72" r="9" class="f-ink"/>
-  <circle cx="222" cy="72" r="9" class="f-ink"/>
-  <circle cx="252" cy="72" r="9" class="f-ink"/>
-  <circle cx="282" cy="72" r="9" class="f-ink"/>
-  <circle cx="12" cy="102" r="9" class="f-ink"/>
-  <circle cx="42" cy="102" r="9" class="f-ink"/>
-  <circle cx="72" cy="102" r="9" class="f-ink"/>
-  <circle cx="102" cy="102" r="9" class="f-ink"/>
-  <circle cx="132" cy="102" r="9" class="f-ink"/>
-  <circle cx="162" cy="102" r="9" class="f-ink"/>
-  <circle cx="192" cy="102" r="9" class="f-ink"/>
-  <circle cx="222" cy="102" r="9" class="f-ink"/>
-  <circle cx="252" cy="102" r="9" class="f-ink"/>
-  <circle cx="282" cy="102" r="9" class="f-ink"/>
-  <circle cx="12" cy="132" r="9" class="f-ink"/>
-  <circle cx="42" cy="132" r="9" class="f-ink"/>
-  <circle cx="72" cy="132" r="9" class="f-ink"/>
-  <circle cx="102" cy="132" r="9" class="f-ink"/>
-  <circle cx="132" cy="132" r="9" class="f-ink"/>
-  <circle cx="162" cy="132" r="9" class="f-ink"/>
-  <circle cx="192" cy="132" r="9" class="f-ink"/>
-  <circle cx="222" cy="132" r="9" class="f-ink"/>
-  <circle cx="252" cy="132" r="9" class="f-ink"/>
-  <circle cx="282" cy="132" r="9" class="f-ink"/>
-  <circle cx="12" cy="162" r="9" class="f-ink"/>
-  <circle cx="42" cy="162" r="9" class="f-ink"/>
-  <circle cx="72" cy="162" r="9" class="f-ink"/>
-  <circle cx="102" cy="162" r="9" class="f-ink"/>
-  <circle cx="132" cy="162" r="9" class="f-ink"/>
-  <circle cx="162" cy="162" r="9" class="f-ink"/>
-  <circle cx="192" cy="162" r="9" class="f-ink"/>
-  <circle cx="222" cy="162" r="9" class="f-ink"/>
-  <circle cx="252" cy="162" r="9" class="f-ink"/>
-  <circle cx="282" cy="162" r="9" class="f-ink"/>
-  <circle cx="12" cy="192" r="9" class="f-ink"/>
-  <circle cx="42" cy="192" r="9" class="f-ink"/>
-  <circle cx="72" cy="192" r="9" class="f-ink"/>
-  <circle cx="102" cy="192" r="9" class="f-ink"/>
-  <circle cx="132" cy="192" r="8.25" class="f-stroke" fill="none" stroke-width="1.5"/>
-  <circle cx="162" cy="192" r="8.25" class="f-stroke" fill="none" stroke-width="1.5"/>
-  <circle cx="192" cy="192" r="8.25" class="f-stroke" fill="none" stroke-width="1.5"/>
-  <circle cx="222" cy="192" r="8.25" class="f-stroke" fill="none" stroke-width="1.5"/>
-  <circle cx="12" cy="233" r="6" class="f-ink"/>
-  <text x="26" y="237.68" class="f-label f-ink">detected (64)</text>
-  <circle cx="135.85" cy="233" r="5.25" class="f-stroke" fill="none" stroke-width="1.5"/>
-  <text x="149.85" y="237.68" class="f-label f-muted">missed (4)</text>
-</svg>
-</div>
-</div><!-- /fig-art -->
-          <figcaption>GoBench GoKer: 68 blocking bugs taken from production Go projects. Filled dots were detected.</figcaption>
-        </figure>
-        <dl class="stats">
-          <div><dt>64 / 68</dt><dd>GoBench GoKer bugs detected (94%)</dd></div>
-          <div><dt>0</dt><dd>false positives on the net/http/httptest control (224 goroutines)</dd></div>
-        </dl>
-        <p class="project-links">
-          <a href="https://github.com/Heman10x-NGU/threadgraph" target="_blank" rel="noopener"><span class="nw">GitHub<span class="ext" aria-hidden="true">↗</span></span></a>
-        </p>
-      </article>
-    </div>
-  </section>
-
-  <section class="section" id="open-source" aria-labelledby="oss-title">
-    <div class="wrap">
-      <h2 id="oss-title">Open source</h2>
-      <p class="reading-intro">Merged upstream fixes in inference servers, sandbox controllers, MCP tooling, and formal math benchmarks.</p>
-      <ul class="more">
-        <li><a href="https://github.com/vllm-project/vllm/pull/70511" target="_blank" rel="noopener"><span class="nw">vLLM<span class="ext" aria-hidden="true">↗</span></span></a><span>Fixed frontend chat renderers so PIL image parts render cleanly for Inkling multimodal inputs (#70511).</span></li>
-        <li><a href="https://github.com/kubernetes-sigs/agent-sandbox/pull/2442" target="_blank" rel="noopener">Kubernetes <span class="nw">agent-sandbox<span class="ext" aria-hidden="true">↗</span></span></a><span>Updated the SandboxClaim controller to surface rejected environment-variable injections as EnvVarsInjectionRejected (#2442).</span></li>
-        <li><a href="https://github.com/google-deepmind/formal-conjectures/pull/8470" target="_blank" rel="noopener">DeepMind <span class="nw">formal-conjectures<span class="ext" aria-hidden="true">↗</span></span></a><span>Linked the second Palomar proof for stability_threshold_tight in Lean 4 (#8470).</span></li>
-        <li><a href="https://github.com/supabase/mcp/pulls?q=is%3Apr+author%3AHeman10x-NGU+is%3Amerged" target="_blank" rel="noopener">Supabase <span class="nw">MCP<span class="ext" aria-hidden="true">↗</span></span></a><span>Fixed edge-function import-map path resolution, stale import-map reuse on redeploy, and us-west-2 project region handling (#588, #591, #639).</span></li>
-        <li><a href="https://github.com/Skyvern-AI/skyvern/pull/7769" target="_blank" rel="noopener"><span class="nw">Skyvern<span class="ext" aria-hidden="true">↗</span></span></a><span>Replaced a database-specific distinct step count query with a portable SQL query (#7769).</span></li>
-      </ul>
-      <p class="project-links">
-        <a href="https://github.com/search?q=is%3Apr+author%3AHeman10x-NGU+is%3Amerged+-user%3AHeman10x-NGU&amp;type=pullrequests" target="_blank" rel="noopener">All merged upstream PRs on <span class="nw">GitHub<span class="ext" aria-hidden="true">↗</span></span></a>
-      </p>
     </div>
   </section>
 
@@ -897,7 +531,7 @@
           <p class="label">Nov 2026 · 41.7K views on X</p>
         </div>
         <p class="hook">Kernels, virtual machines, memory, isolation, and the infrastructure behind AI agents.</p>
-        <p class="project-body">When you hand an AI model a terminal, what stops it from stepping outside its task? This guide walks through sandboxes from first principles: how programs talk to the Linux kernel, containers versus Firecracker microVMs, snapshot restores, shared disk and memory, and offline host proxies, with nine diagrams and real benchmarks from building branchvm.</p>
+        <p class="project-body">When you hand an AI model a terminal, what stops it from stepping outside its task? I wrote this guide while building branchvm to explain sandboxes from the ground up: system calls, containers versus Firecracker microVMs, snapshot restores, shared disk and memory, and offline host proxies, illustrated with nine diagrams and real benchmarks.</p>
         <p class="project-links">
           <a href="writing/sandboxes-from-zero-to-one/">Read article</a>
           <a href="https://github.com/Heman10x-NGU/branchvm" target="_blank" rel="noopener">branchvm on <span class="nw">GitHub<span class="ext" aria-hidden="true">↗</span></span></a>
@@ -906,23 +540,20 @@
     </div>
   </section>
 
-  <section class="section" aria-labelledby="more-title">
+  <section class="section" id="open-source" aria-labelledby="oss-title">
     <div class="wrap">
-      <h2 id="more-title">Also built</h2>
+      <h2 id="oss-title">Open source</h2>
+      <p class="reading-intro">Merged upstream fixes in inference engines, sandbox controllers, MCP servers, and formal math.</p>
       <ul class="more">
-        <li><a href="https://github.com/Heman10x-NGU/scout-deterministic" target="_blank" rel="noopener">scout-<span class="nw">deterministic<span class="ext" aria-hidden="true">↗</span></span></a><span>Four rule-based reward-hacking scanners for Inspect Scout: 0.4 s vs 560 s for the LLM judge on 26 episodes, $0 token cost, 100% recall.</span></li>
-        <li><a href="https://github.com/Heman10x-NGU/router-outcome-ledger" target="_blank" rel="noopener">Router Outcome <span class="nw">Ledger<span class="ext" aria-hidden="true">↗</span></span></a><span>Offline evaluation harness mining model-routing failure signals with deterministic replay and HMAC privacy. 45/45 tests.</span></li>
-        <li><a href="https://github.com/Heman10x-NGU/agent-board" target="_blank" rel="noopener">Agent <span class="nw">Board<span class="ext" aria-hidden="true">↗</span></span></a><span>Planner, executors, and a review gate. Nothing commits until the verifier passes.</span></li>
-        <li><a href="https://github.com/Heman10x-NGU/palimp" target="_blank" rel="noopener"><span class="nw">Palimp<span class="ext" aria-hidden="true">↗</span></span></a><span>A local context graph for agents with provenance, temporal recall, and contradiction tracking.</span></li>
-        <li><a href="https://github.com/Heman10x-NGU/hallucination-sentinel" target="_blank" rel="noopener">Hallucination <span class="nw">Sentinel<span class="ext" aria-hidden="true">↗</span></span></a><span>A single-pass risk score for LLM output, calibrated into allow, warn, or block.</span></li>
-        <li><a href="https://github.com/Heman10x-NGU/still-mini-kv-compactor" target="_blank" rel="noopener">Still <span class="nw">Mini<span class="ext" aria-hidden="true">↗</span></span></a><span>Trained a 1.3M Perceiver KV compactor on Qwen2.5-0.5B and isolated why 8x compaction in rotated (RoPE) key space breaks retrieval geometry (0.12 vs 0.54 baseline).</span></li>
-        <li><a href="https://github.com/Heman10x-NGU/dag-moe-reproduction" target="_blank" rel="noopener">DAG-MoE <span class="nw">reproduction<span class="ext" aria-hidden="true">↗</span></span></a><span>Verified the ICML 2026 dynamic routing mechanism in PyTorch on an M4 Air and mapped why laptop scale (7.64 vs 7.59 val loss) sits below the paper's crossover regime.</span></li>
-        <li><a href="https://github.com/Heman10x-NGU/NexusCache" target="_blank" rel="noopener"><span class="nw">NexusCache<span class="ext" aria-hidden="true">↗</span></span></a><span>Distributed cache in Go with consistent hashing and etcd discovery. 23.4K ops/s at 713 µs p50.</span></li>
-        <li><a href="https://github.com/Heman10x-NGU/TitanQueue" target="_blank" rel="noopener"><span class="nw">TitanQueue<span class="ext" aria-hidden="true">↗</span></span></a><span>A Redis task queue in Go. When a worker dies, its lease expires and the task comes back.</span></li>
-        <li><a href="https://github.com/Heman10x-NGU/context-rag" target="_blank" rel="noopener"><span class="nw">ContextRAG<span class="ext" aria-hidden="true">↗</span></span></a><span>Local hybrid retrieval: dense vectors plus BM25, rank fusion, and a reranker, served over MCP.</span></li>
-        <li><a href="https://heman10x-ngu.github.io/github-trending-report/" target="_blank" rel="noopener">GitHub Trending <span class="nw">Report<span class="ext" aria-hidden="true">↗</span></span></a><span>Daily GitHub Trending, sorted into categories and scored by repeat appearances.</span></li>
-        <li><a href="https://github.com/Heman10x-NGU/unslop" target="_blank" rel="noopener"><span class="nw">Unslop<span class="ext" aria-hidden="true">↗</span></span></a><span>An agent skill that strips AI-writing tells from prose without touching the facts.</span></li>
+        <li><a href="https://github.com/vllm-project/vllm/pull/70511" target="_blank" rel="noopener"><span class="nw">vLLM<span class="ext" aria-hidden="true">↗</span></span></a><span>Fixed frontend chat renderers so PIL image parts render cleanly for Inkling multimodal inputs (#70511).</span></li>
+        <li><a href="https://github.com/kubernetes-sigs/agent-sandbox/pull/2442" target="_blank" rel="noopener">Kubernetes <span class="nw">agent-sandbox<span class="ext" aria-hidden="true">↗</span></span></a><span>Updated the SandboxClaim controller to surface rejected environment-variable injections as EnvVarsInjectionRejected (#2442).</span></li>
+        <li><a href="https://github.com/google-deepmind/formal-conjectures/pull/8470" target="_blank" rel="noopener">DeepMind <span class="nw">formal-conjectures<span class="ext" aria-hidden="true">↗</span></span></a><span>Linked the second Palomar proof for stability_threshold_tight in Lean 4 (#8470).</span></li>
+        <li><a href="https://github.com/supabase/mcp/pulls?q=is%3Apr+author%3AHeman10x-NGU+is%3Amerged" target="_blank" rel="noopener">Supabase <span class="nw">MCP<span class="ext" aria-hidden="true">↗</span></span></a><span>Fixed edge-function import-map path resolution, stale import-map reuse on redeploy, and us-west-2 project region handling (#588, #591, #639).</span></li>
+        <li><a href="https://github.com/Skyvern-AI/skyvern/pull/7769" target="_blank" rel="noopener"><span class="nw">Skyvern<span class="ext" aria-hidden="true">↗</span></span></a><span>Replaced a database-specific distinct step count query with a portable SQL query (#7769).</span></li>
       </ul>
+      <p class="project-links">
+        <a href="https://github.com/search?q=is%3Apr+author%3AHeman10x-NGU+is%3Amerged+-user%3AHeman10x-NGU&amp;type=pullrequests" target="_blank" rel="noopener">All merged upstream PRs on <span class="nw">GitHub<span class="ext" aria-hidden="true">↗</span></span></a>
+      </p>
     </div>
   </section>
 
@@ -942,7 +573,44 @@
         <p><strong>BNY</strong> Applied AI Engineer</p>
         <p class="label">Jul 2024 to now</p>
       </div>
-      <p class="job-note">I build production agentic RAG systems, multi-agent workflows, MCP servers, evaluation harnesses, and Python/Go backend services, and help maintain high-throughput financial platforms moving about $100B a day. I own architecture, evaluation design, and production reliability across that tooling.</p>
+      <p class="job-note">Banking is a strict place to run probabilistic models: latency budgets are tight, sensitive data cannot leak, and silent failures are unacceptable. I own architecture, evaluation design, and production reliability across our agentic RAG systems, multi-agent workflows, MCP servers, and Python/Go services supporting platforms that move about $100B a day.</p>
+    </div>
+  </section>
+
+  <section class="section" id="papers" aria-labelledby="papers-title">
+    <div class="wrap">
+      <h2 id="papers-title">Papers reproduced</h2>
+      <p class="reading-intro">When a paper or benchmark looks useful, I implement or test it on local hardware to see where the claims hold.</p>
+      <ul class="papers">
+        <li><a href="https://github.com/Heman10x-NGU/inkling-lab" target="_blank" rel="noopener">Inkling 2 Mini (Thinking <span class="nw">Machines)<span class="ext" aria-hidden="true">↗</span></span></a>: Metal profiling, llama.cpp patches, and weight-geometry dissection</li>
+        <li><a href="https://github.com/Heman10x-NGU/expert-stream" target="_blank" rel="noopener">HOBBIT, PowerInfer, and <span class="nw">Fiddler<span class="ext" aria-hidden="true">↗</span></span></a>: MoE expert streaming and controlled falsification on 16 GB RAM</li>
+        <li><a href="https://github.com/Heman10x-NGU/dag-moe-reproduction" target="_blank" rel="noopener">DAG-MoE (ICML <span class="nw">2026)<span class="ext" aria-hidden="true">↗</span></span></a>: dynamic routing reproduced in PyTorch on an M4 laptop (7.64 vs 7.59 val loss below the crossover regime)</li>
+        <li><a href="https://github.com/Heman10x-NGU/still-mini-kv-compactor" target="_blank" rel="noopener">Still, KV-cache <span class="nw">compaction<span class="ext" aria-hidden="true">↗</span></span></a>: 1.3M Perceiver compactor showing why 8x RoPE compaction breaks retrieval geometry (0.12 vs 0.54 baseline)</li>
+        <li><a href="https://huggingface.co/heman10x/rlcd-modernbert-151m" target="_blank" rel="noopener">ModernBERT and <span class="nw">GLiClass<span class="ext" aria-hidden="true">↗</span></span></a>: the encoder backbone behind Verdict</li>
+        <li>LongMemEval and LoCoMo: long-horizon memory benchmarks behind FractalMem</li>
+        <li><a href="https://github.com/Heman10x-NGU/threadgraph" target="_blank" rel="noopener"><span class="nw">GoBench<span class="ext" aria-hidden="true">↗</span></span></a>: 68 production Go concurrency bugs used to score ThreadGraph</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="more-title">
+    <div class="wrap">
+      <h2 id="more-title">Also built</h2>
+      <ul class="more">
+        <li><a href="https://github.com/Heman10x-NGU/fractalmem" target="_blank" rel="noopener"><span class="nw">FractalMem<span class="ext" aria-hidden="true">↗</span></span></a><span>Append-only SQLite and MCP memory for long-running coding agents that preserves prompt caching and exact symbol lookup.</span></li>
+        <li><a href="https://github.com/Heman10x-NGU/nanoserve" target="_blank" rel="noopener"><span class="nw">nanoserve<span class="ext" aria-hidden="true">↗</span></span></a><span>MLX inference engine for Apple Silicon with continuous batching and prefix caching: 67.7% faster warm-prefix TTFT (77.76 ms), 178.8 tok/s median.</span></li>
+        <li><a href="https://github.com/Heman10x-NGU/threadgraph" target="_blank" rel="noopener"><span class="nw">ThreadGraph<span class="ext" aria-hidden="true">↗</span></span></a><span>Zero-instrumentation Go trace analyzer for goroutine leaks and deadlocks: caught 64 of 68 GoBench bugs with 0 false positives.</span></li>
+        <li><a href="https://github.com/Heman10x-NGU/scout-deterministic" target="_blank" rel="noopener">scout-<span class="nw">deterministic<span class="ext" aria-hidden="true">↗</span></span></a><span>Four rule-based reward-hacking scanners for Inspect Scout: 0.4 s vs 560 s for the LLM judge on 26 episodes, $0 token cost, 100% recall.</span></li>
+        <li><a href="https://github.com/Heman10x-NGU/router-outcome-ledger" target="_blank" rel="noopener">Router Outcome <span class="nw">Ledger<span class="ext" aria-hidden="true">↗</span></span></a><span>Offline evaluation harness mining model-routing failure signals with deterministic replay and HMAC privacy. 45/45 tests.</span></li>
+        <li><a href="https://github.com/Heman10x-NGU/agent-board" target="_blank" rel="noopener">Agent <span class="nw">Board<span class="ext" aria-hidden="true">↗</span></span></a><span>Planner, executors, and a review gate. Nothing commits until the verifier passes.</span></li>
+        <li><a href="https://github.com/Heman10x-NGU/palimp" target="_blank" rel="noopener"><span class="nw">Palimp<span class="ext" aria-hidden="true">↗</span></span></a><span>A local context graph for agents with provenance, temporal recall, and contradiction tracking.</span></li>
+        <li><a href="https://github.com/Heman10x-NGU/hallucination-sentinel" target="_blank" rel="noopener">Hallucination <span class="nw">Sentinel<span class="ext" aria-hidden="true">↗</span></span></a><span>A single-pass risk score for LLM output, calibrated into allow, warn, or block.</span></li>
+        <li><a href="https://github.com/Heman10x-NGU/NexusCache" target="_blank" rel="noopener"><span class="nw">NexusCache<span class="ext" aria-hidden="true">↗</span></span></a><span>Distributed cache in Go with consistent hashing and etcd discovery. 23.4K ops/s at 713 µs p50.</span></li>
+        <li><a href="https://github.com/Heman10x-NGU/TitanQueue" target="_blank" rel="noopener"><span class="nw">TitanQueue<span class="ext" aria-hidden="true">↗</span></span></a><span>A Redis task queue in Go. When a worker dies, its lease expires and the task comes back.</span></li>
+        <li><a href="https://github.com/Heman10x-NGU/context-rag" target="_blank" rel="noopener"><span class="nw">ContextRAG<span class="ext" aria-hidden="true">↗</span></span></a><span>Local hybrid retrieval: dense vectors plus BM25, rank fusion, and a reranker, served over MCP.</span></li>
+        <li><a href="https://heman10x-ngu.github.io/github-trending-report/" target="_blank" rel="noopener">GitHub Trending <span class="nw">Report<span class="ext" aria-hidden="true">↗</span></span></a><span>Daily GitHub Trending, sorted into categories and scored by repeat appearances.</span></li>
+        <li><a href="https://github.com/Heman10x-NGU/unslop" target="_blank" rel="noopener"><span class="nw">Unslop<span class="ext" aria-hidden="true">↗</span></span></a><span>An agent skill that strips AI-writing tells from prose without touching the facts.</span></li>
+      </ul>
     </div>
   </section>
 
@@ -950,61 +618,27 @@
     <div class="wrap">
       <h2 id="stack-title">Stack</h2>
       <dl class="rows">
-        <div><dt class="label">Languages</dt><dd>Python, Go, C, C++, TypeScript, Java, SQL</dd></div>
-        <div><dt class="label">AI &amp; ML</dt><dd>PyTorch, MLX, llama.cpp, Hugging Face, ONNX, WebGPU, fine-tuning, calibration, RAG, evals, MCP</dd></div>
+        <div><dt class="label">Languages</dt><dd>Python, Go, C, C++, TypeScript, Java, SQL, Lean 4</dd></div>
+        <div><dt class="label">AI &amp; ML</dt><dd>PyTorch, MLX, llama.cpp, vLLM, Hugging Face, ONNX, WebGPU, fine-tuning, calibration, RAG, evals, MCP</dd></div>
         <div><dt class="label">Systems</dt><dd>Apple Metal profiling, Firecracker KVM, Linux netns, nftables, cgroups v2, XFS reflink, overlapped NVMe I/O</dd></div>
         <div><dt class="label">Backend</dt><dd>FastAPI, Spring Boot, Node.js, gRPC, Kafka, Redis, PostgreSQL, SQLite</dd></div>
-        <div><dt class="label">Infra</dt><dd>Docker, Prometheus, GitHub Actions</dd></div>
+        <div><dt class="label">Infra</dt><dd>Docker, Kubernetes, Prometheus, GitHub Actions</dd></div>
       </dl>
-    </div>
-  </section>
-
-  <section class="section" id="reading" aria-labelledby="reading-title">
-    <div class="wrap">
-      <h2 id="reading-title">Reading</h2>
-      <p class="reading-intro">I read across a lot of fields to understand how AI fits together from the chip up to the market.</p>
-      <dl class="rows rows-wide">
-        <div><dt class="label">Silicon</dt><dd>How GPUs and accelerators are built, and why memory bandwidth often matters more than raw compute for LLM inference.</dd></div>
-        <div><dt class="label">Infrastructure</dt><dd>Distributed systems and the infrastructure that serves AI at scale: schedulers, caches, queues, and what breaks when traffic grows.</dd></div>
-        <div><dt class="label">Models</dt><dd>Transformer architectures and looped MoEs, where layers repeat per token; profiled Thinking Machines' Inkling 2 Mini on Metal.</dd></div>
-        <div><dt class="label">Agents</dt><dd>Multi-agent orchestration, software factories where agents write and review code, and recursive self-improvement: whether AI systems can improve the systems that build them.</dd></div>
-        <div><dt class="label">Agent behavior</dt><dd>Research on how agents behave: how they write code, where they cut corners, and how they reward-hack past tests. scout-deterministic is my own work on that last one.</dd></div>
-        <div><dt class="label">Markets</dt><dd>The economics of LLMs, data centers, and startups. I read VC reports to see where capital flows, and I follow new AI labs forming outside the big ones.</dd></div>
-        <div><dt class="label">Products</dt><dd>Consumer AI apps, and what separates the ones people keep using from the ones they try once.</dd></div>
-        <div><dt class="label">Mind</dt><dd>Neuroscience and neuroplasticity, how the brain rewires as it learns, and philosophy.</dd></div>
-      </dl>
-      <h3 class="subhead">Recent reads</h3>
-      <!-- Recent reads: newest first, same format as below. -->
-      <ul class="papers">
-        <li><a href="https://www.highagency.com/" target="_blank" rel="noopener">High Agency in 30 <span class="nw">Minutes<span class="ext" aria-hidden="true">↗</span></span></a>, George Mack: an essay on finding a way when the obvious path is closed</li>
-        <li><a href="https://www.a16z.news/p/state-of-markets-ii" target="_blank" rel="noopener">State of Markets <span class="nw">II<span class="ext" aria-hidden="true">↗</span></span></a>, David George at a16z: 100+ charts on tech and equity markets in the first half of 2026</li>
-      </ul>
-      <h3 class="subhead">Papers I've reproduced or built on</h3>
-      <ul class="papers">
-        <li><a href="https://github.com/Heman10x-NGU/inkling-lab" target="_blank" rel="noopener">Inkling 2 Mini (Thinking <span class="nw">Machines)<span class="ext" aria-hidden="true">↗</span></span></a>: Metal profiling, llama.cpp patches, and weight-geometry dissection</li>
-        <li><a href="https://github.com/Heman10x-NGU/expert-stream" target="_blank" rel="noopener">HOBBIT, PowerInfer, and <span class="nw">Fiddler<span class="ext" aria-hidden="true">↗</span></span></a>: MoE expert streaming and controlled falsification on 16 GB RAM</li>
-        <li><a href="https://github.com/Heman10x-NGU/dag-moe-reproduction" target="_blank" rel="noopener">DAG-MoE (ICML <span class="nw">2026)<span class="ext" aria-hidden="true">↗</span></span></a>: reproduced on a laptop</li>
-        <li><a href="https://github.com/Heman10x-NGU/still-mini-kv-compactor" target="_blank" rel="noopener">Still, KV-cache <span class="nw">compaction<span class="ext" aria-hidden="true">↗</span></span></a>: a laptop-scale version</li>
-        <li><a href="https://huggingface.co/heman10x/rlcd-modernbert-151m" target="_blank" rel="noopener">ModernBERT and <span class="nw">GLiClass<span class="ext" aria-hidden="true">↗</span></span></a>: the backbone under Verdict</li>
-        <li>LongMemEval and LoCoMo: the memory benchmarks behind FractalMem</li>
-        <li><a href="https://github.com/Heman10x-NGU/threadgraph" target="_blank" rel="noopener"><span class="nw">GoBench<span class="ext" aria-hidden="true">↗</span></span></a>: the bug suite ThreadGraph is scored on</li>
-      </ul>
     </div>
   </section>
 
   <section class="section about" id="about" aria-labelledby="about-title">
     <div class="wrap">
       <h2 id="about-title">About</h2>
-      <p>I like working across the full stack, down to NVMe queue depth and Metal GPU dispatches and up to model calibration and agent tool use. When a new architecture or bottleneck shows up, I build a measurement harness on local hardware and test the claim myself.</p>
-      <p>Away from the keyboard, I travel with friends, lift, and spend time outdoors. I believe that if a problem does not break the laws of physics, it can be solved, however hard it is.</p>
-      <p>Open to research collaborations and Applied AI or AI Systems roles. Reach out on <a href="https://x.com/heman10x" target="_blank" rel="noopener"><span class="nw">X<span class="ext" aria-hidden="true">↗</span></span></a>, <a href="https://www.linkedin.com/in/heman10x/" target="_blank" rel="noopener"><span class="nw">LinkedIn<span class="ext" aria-hidden="true">↗</span></span></a>, or by <a href="mailto:heman10x@gmail.com">email</a>.</p>
+      <p>I like working across the full stack, down to NVMe queue depth and Metal GPU dispatches and up to model calibration and agent tool use. Away from the keyboard, I travel with friends, lift, and spend time outdoors.</p>
+      <p>If a problem doesn't break the laws of physics, it can be solved, however hard it is. I'm open to research collaborations and Applied AI, ML Systems, or Research Engineering roles focused on inference, post-training, evals, or agent infrastructure. Reach out on <a href="https://x.com/heman10x" target="_blank" rel="noopener"><span class="nw">X<span class="ext" aria-hidden="true">↗</span></span></a>, <a href="https://www.linkedin.com/in/heman10x/" target="_blank" rel="noopener"><span class="nw">LinkedIn<span class="ext" aria-hidden="true">↗</span></span></a>, or by <a href="mailto:heman10x@gmail.com">email</a>.</p>
     </div>
   </section>
 </main>
 
 <footer class="site-footer">
   <div class="wrap">
-    <p>I post what I'm building and reading on X. Follow along at <a href="https://x.com/heman10x" target="_blank" rel="noopener"><span class="nw">@heman10x<span class="ext" aria-hidden="true">↗</span></span></a>.</p>
+    <p>I post what I'm building and writing on X. Follow along at <a href="https://x.com/heman10x" target="_blank" rel="noopener"><span class="nw">@heman10x<span class="ext" aria-hidden="true">↗</span></span></a>.</p>
     <p class="links"><a href="https://github.com/Heman10x-NGU" target="_blank" rel="noopener"><span class="nw">GitHub<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="https://huggingface.co/heman10x" target="_blank" rel="noopener">Hugging <span class="nw">Face<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="https://x.com/heman10x" target="_blank" rel="noopener"><span class="nw">X<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="https://www.linkedin.com/in/heman10x/" target="_blank" rel="noopener"><span class="nw">LinkedIn<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="mailto:heman10x@gmail.com">Email</a></p>
     <p class="small">© 2026 Hemant Kumar</p>
   </div>

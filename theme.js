@@ -47,7 +47,7 @@
       osc.frequency.setValueAtTime(next === "dark" ? 520 : 700, t);
       osc.frequency.exponentialRampToValueAtTime(next === "dark" ? 280 : 1040, t + 0.12);
       gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(0.18, t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.055, t + 0.01);
       gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
       osc.connect(gain).connect(audio.destination);
       osc.start(t);
