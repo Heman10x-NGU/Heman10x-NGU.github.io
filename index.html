@@ -39,7 +39,7 @@
     <div class="header-right">
       <nav class="site-nav" aria-label="Primary">
         <a href="#work">Work</a>
-        <a href="#writing">Writing</a>
+        <a href="#blogs">Blogs</a>
         <a href="#open-source">Open source</a>
         <a href="#papers">Papers</a>
         <a href="#about">About</a>
@@ -69,17 +69,18 @@
 
       <dl class="stats">
         <div><dt>254,187+</dt><dd>Hugging Face downloads, and growing still</dd></div>
-        <div><dt>41.7K</dt><dd>views on Sandboxes from Zero to One</dd></div>
+        <div><dt>9 solved</dt><dd>open conjectures in Lean 4 · merged in Google DeepMind</dd></div>
         <div><dt>~$100B / day</dt><dd>financial platforms supported at BNY</dd></div>
-        <div><dt>vLLM · K8s</dt><dd>merged upstream fixes (+ DeepMind, Supabase)</dd></div>
+        <div><dt>vLLM · K8s</dt><dd>merged upstream fixes (+ Supabase, Skyvern)</dd></div>
       </dl>
 
       <div class="now">
         <p class="label">Now · December 2026</p>
         <dl class="rows">
+          <div><dt class="label">Proved</dt><dd>Formalized the first kernel-verified Lean 4 refutation of <a href="https://github.com/Heman10x-NGU/solved-conjectures-H/tree/main/problems/02-bayesian-security-interchangeability" target="_blank" rel="noopener">IJCAI 2016 Bayesian security game interchangeability<span class="ext" aria-hidden="true">↗</span></a> (3×3 counterexample) among <a href="https://github.com/Heman10x-NGU/solved-conjectures-H" target="_blank" rel="noopener">9 solved open conjectures<span class="ext" aria-hidden="true">↗</span></a>, with the first merged into <a href="https://github.com/google-deepmind/formal-conjectures/pull/8470" target="_blank" rel="noopener">Google DeepMind formal-conjectures<span class="ext" aria-hidden="true">↗</span></a> (#8470).</dd></div>
           <div><dt class="label">Published</dt><dd><a href="writing/sandboxes-from-zero-to-one/">Sandboxes from Zero to One</a>, a first-principles walkthrough of Linux isolation, Firecracker microVMs, and Copy-on-Write snapshots.</dd></div>
-          <div><dt class="label">In review</dt><dd>Open fixes across vLLM, SGLang, llama.cpp, NVIDIA Dynamo, and DeepMind formal-conjectures.</dd></div>
-          <div><dt class="label">Focus</dt><dd>Looped MoE inference on tight RAM, agent containment, and calibrated small models.</dd></div>
+          <div><dt class="label">In review</dt><dd>Open fixes across vLLM, SGLang, llama.cpp, and NVIDIA Dynamo.</dd></div>
+          <div><dt class="label">Focus</dt><dd>Looped MoE inference on tight RAM, agent containment, formal math in Lean 4, and calibrated small models.</dd></div>
         </dl>
       </div>
     </div>
@@ -523,9 +524,9 @@
     </div>
   </section>
 
-  <section class="section" id="writing" aria-labelledby="writing-title">
+  <section class="section" id="blogs" aria-labelledby="blogs-title">
     <div class="wrap">
-      <h2 id="writing-title">Writing</h2>
+      <h2 id="blogs-title">Blogs</h2>
       <article class="project" id="w-sandboxes">
         <div class="project-head">
           <h3><a href="writing/sandboxes-from-zero-to-one/">Sandboxes from Zero to One</a></h3>
@@ -548,7 +549,7 @@
       <ul class="more">
         <li><a href="https://github.com/vllm-project/vllm/pull/70511" target="_blank" rel="noopener"><span class="nw">vLLM<span class="ext" aria-hidden="true">↗</span></span></a><span>Fixed frontend chat renderers so PIL image parts render cleanly for Inkling multimodal inputs (#70511).</span></li>
         <li><a href="https://github.com/kubernetes-sigs/agent-sandbox/pull/2442" target="_blank" rel="noopener">Kubernetes <span class="nw">agent-sandbox<span class="ext" aria-hidden="true">↗</span></span></a><span>Updated the SandboxClaim controller to surface rejected environment-variable injections as EnvVarsInjectionRejected (#2442).</span></li>
-        <li><a href="https://github.com/google-deepmind/formal-conjectures/pull/8470" target="_blank" rel="noopener">DeepMind <span class="nw">formal-conjectures<span class="ext" aria-hidden="true">↗</span></span></a><span>Linked the second Palomar proof for stability_threshold_tight in Lean 4 (#8470).</span></li>
+        <li><a href="https://github.com/google-deepmind/formal-conjectures/pull/8470" target="_blank" rel="noopener">Google DeepMind <span class="nw">formal-conjectures<span class="ext" aria-hidden="true">↗</span></span></a><span>Merged Palomar-verified Lean 4 disproof of the ECAI 2025 stability threshold conjecture for all odd N ≥ 7 (#8470).</span></li>
         <li><a href="https://github.com/supabase/mcp/pulls?q=is%3Apr+author%3AHeman10x-NGU+is%3Amerged" target="_blank" rel="noopener">Supabase <span class="nw">MCP<span class="ext" aria-hidden="true">↗</span></span></a><span>Fixed edge-function import-map path resolution, stale import-map reuse on redeploy, and us-west-2 project region handling (#588, #591, #639).</span></li>
         <li><a href="https://github.com/Skyvern-AI/skyvern/pull/7769" target="_blank" rel="noopener"><span class="nw">Skyvern<span class="ext" aria-hidden="true">↗</span></span></a><span>Replaced a database-specific distinct step count query with a portable SQL query (#7769).</span></li>
       </ul>
@@ -598,6 +599,7 @@
     <div class="wrap">
       <h2 id="more-title">Also built</h2>
       <ul class="more">
+        <li><a href="https://github.com/Heman10x-NGU/solved-conjectures-H" target="_blank" rel="noopener">solved-conjectures-<span class="nw">H<span class="ext" aria-hidden="true">↗</span></span></a><span>Nine open math conjectures solved in pure Lean 4 (zero Mathlib, zero sorry), verified on dual kernels with papers and Python checks.</span></li>
         <li><a href="https://github.com/Heman10x-NGU/fractalmem" target="_blank" rel="noopener"><span class="nw">FractalMem<span class="ext" aria-hidden="true">↗</span></span></a><span>Append-only SQLite and MCP memory for long-running coding agents that preserves prompt caching and exact symbol lookup.</span></li>
         <li><a href="https://github.com/Heman10x-NGU/nanoserve" target="_blank" rel="noopener"><span class="nw">nanoserve<span class="ext" aria-hidden="true">↗</span></span></a><span>MLX inference engine for Apple Silicon with continuous batching and prefix caching: 67.7% faster warm-prefix TTFT (77.76 ms), 178.8 tok/s median.</span></li>
         <li><a href="https://github.com/Heman10x-NGU/threadgraph" target="_blank" rel="noopener"><span class="nw">ThreadGraph<span class="ext" aria-hidden="true">↗</span></span></a><span>Zero-instrumentation Go trace analyzer for goroutine leaks and deadlocks: caught 64 of 68 GoBench bugs with 0 false positives.</span></li>
