@@ -32,6 +32,7 @@
 
 /* 2. Base and reset */
 *, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 76px; scroll-behavior: smooth; }
 body {
   margin: 0;
   background: var(--bg);
@@ -117,6 +118,16 @@ h3 { font-family: var(--font-serif); font-weight: 500; color: var(--ink); }
   transform: translateY(-200%);
 }
 .skip-link:focus { transform: none; }
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  border-bottom: 1px solid var(--line);
+}
 .header-row {
   height: 64px;
   display: flex;
@@ -201,7 +212,8 @@ h3 { font-family: var(--font-serif); font-weight: 500; color: var(--ink); }
   color: var(--ink);
 }
 .about p + p,
-#how p + p { margin-top: 16px; }
+#agents p + p { margin-top: 16px; }
+.section-note { margin-top: 16px; font-size: 14px; color: var(--muted); }
 
 /* 6. Definition rows (Now, Stack, Reading). Label column, then text. */
 .rows { --label-col: 96px; }
@@ -365,5 +377,6 @@ h3 { font-family: var(--font-serif); font-weight: 500; color: var(--ink); }
 .motion .fig-art.revealed svg circle { opacity: 1; transform: scale(1); }
 .motion .fig-art.revealed svg text { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
