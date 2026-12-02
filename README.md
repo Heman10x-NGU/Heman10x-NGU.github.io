@@ -1,6 +1,6 @@
 # Hemant Kumar portfolio site
 
-Served by GitHub Pages at <https://heman10x-ngu.github.io/>.
+Served by Cloudflare Pages at <https://hemantkumar.pages.dev/> and GitHub Pages at <https://heman10x-ngu.github.io/>.
 
 - `/` is v2: a static page (`index.html`, `style.css`, `theme.js`, `motion.js`) with no build step.
   Edit the HTML directly. Figures are inline SVG and take their colors from the CSS
