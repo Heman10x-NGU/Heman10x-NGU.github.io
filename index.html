@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hemant Kumar</title>
-<meta name="description" content="Applied AI engineer at BNY. Inference optimization, C++ and Metal llama.cpp patches, pure-Go Firecracker microVMs, and calibrated small models (200K+ Hugging Face downloads).">
+<meta name="description" content="Applied AI engineer at BNY. Inference optimization, C++ and Metal llama.cpp patches, pure-Go Firecracker microVMs, and calibrated small models (254K+ Hugging Face downloads).">
 <meta name="theme-color" content="#0b0b0a">
 <meta property="og:title" content="Hemant Kumar, applied AI engineer">
-<meta property="og:description" content="Applied AI engineer at BNY. Inference optimization, C++ and Metal llama.cpp patches, pure-Go Firecracker microVMs, and calibrated small models (200K+ Hugging Face downloads).">
+<meta property="og:description" content="Applied AI engineer at BNY. Inference optimization, C++ and Metal llama.cpp patches, pure-Go Firecracker microVMs, and calibrated small models (254K+ Hugging Face downloads).">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://heman10x-ngu.github.io/">
 <meta name="twitter:card" content="summary">
@@ -38,6 +38,7 @@
     <div class="header-right">
       <nav class="site-nav" aria-label="Primary">
         <a href="#work">Work</a>
+        <a href="#writing">Writing</a>
         <a href="#reading">Reading</a>
         <a href="#about">About</a>
       </nav>
@@ -61,14 +62,15 @@
       <h1>Hemant Kumar</h1>
       <p class="lead">Applied AI engineer at BNY · Inference, systems, and small models</p>
       <p>I build AI systems end to end: inference engines, small calibrated models, isolated sandboxes, and eval harnesses. At BNY (since July 2024), I ship RAG assistants, agent workflows, MCP servers, and backend services for platforms moving about $100B a day.</p>
-      <p>In public, my 151M model hit #1 open on JevBench with 200,101 Hugging Face downloads, and growing still. I also patch llama.cpp in C++ and Metal (284B MoE on 16 GB RAM; 15x faster Inkling at 32K), write pure-Go Firecracker microVMs, and merge fixes upstream in Supabase MCP.</p>
+      <p>In public, my 151M model hit #1 open on JevBench with 254,187 Hugging Face downloads, and growing still. I also patch llama.cpp in C++ and Metal (284B MoE on 16 GB RAM; 15x faster Inkling at 32K), write pure-Go Firecracker microVMs, and merge fixes upstream in vLLM, Kubernetes agent-sandbox, and Supabase.</p>
       <p class="links"><a href="https://github.com/Heman10x-NGU" target="_blank" rel="noopener"><span class="nw">GitHub<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="https://huggingface.co/heman10x" target="_blank" rel="noopener">Hugging <span class="nw">Face<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="https://x.com/heman10x" target="_blank" rel="noopener"><span class="nw">X<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="https://www.linkedin.com/in/heman10x/" target="_blank" rel="noopener"><span class="nw">LinkedIn<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="mailto:heman10x@gmail.com">Email</a></p>
 
       <div class="now">
-        <p class="label">Now · November 2026</p>
+        <p class="label">Now · December 2026</p>
         <dl class="rows">
+          <div><dt class="label">Writing</dt><dd><a href="writing/sandboxes-from-zero-to-one/">Sandboxes from Zero to One</a> (41.7K views on X), a first-principles walkthrough of Linux isolation, Firecracker microVMs, and Copy-on-Write snapshots.</dd></div>
+          <div><dt class="label">Open source</dt><dd>Merged upstream fixes in <a href="https://github.com/vllm-project/vllm/pull/70511" target="_blank" rel="noopener"><span class="nw">vLLM<span class="ext" aria-hidden="true">↗</span></span></a>, <a href="https://github.com/kubernetes-sigs/agent-sandbox/pull/2442" target="_blank" rel="noopener">Kubernetes <span class="nw">agent-sandbox<span class="ext" aria-hidden="true">↗</span></span></a>, <a href="https://github.com/google-deepmind/formal-conjectures/pull/8470" target="_blank" rel="noopener">DeepMind <span class="nw">formal-conjectures<span class="ext" aria-hidden="true">↗</span></span></a>, and <a href="https://github.com/supabase/mcp/pulls?q=is%3Apr+author%3AHeman10x-NGU+is%3Amerged" target="_blank" rel="noopener"><span class="nw">supabase/mcp<span class="ext" aria-hidden="true">↗</span></span></a> (3 PRs).</dd></div>
           <div><dt class="label">Building</dt><dd>branchvm (local Firecracker microVMs for any Dockerfile/OCI stack) and C++/Metal patches for Inkling 2 Mini.</dd></div>
-          <div><dt class="label">Open source</dt><dd>Two merged fixes in <a href="https://github.com/supabase/mcp/pulls?q=is%3Apr+author%3AHeman10x-NGU+is%3Amerged" target="_blank" rel="noopener"><span class="nw">supabase/mcp<span class="ext" aria-hidden="true">↗</span></span></a> and public release of <a href="https://github.com/Heman10x-NGU/inkling-lab" target="_blank" rel="noopener"><span class="nw">inkling-lab<span class="ext" aria-hidden="true">↗</span></span></a>.</dd></div>
           <div><dt class="label">Focus</dt><dd>Calibrated small models, looped MoE inference on tight RAM, and agent sandboxing.</dd></div>
         </dl>
       </div>
@@ -82,9 +84,9 @@
       <article class="project" id="p-verdict">
         <div class="project-head">
           <h3>openJev Verdict</h3>
-          <p class="label">2026 · 424 stars · 200K+ HF downloads</p>
+          <p class="label">2026 · 424 stars · 254K+ HF downloads</p>
         </div>
-        <p class="hook">A 151M model that makes typed decisions in 20 ms, beat models up to 230 times its size on JevBench, and crossed 200,101 Hugging Face downloads.</p>
+        <p class="hook">A 151M model that makes typed decisions in 20 ms, beat models up to 230 times its size on JevBench, and crossed 254,187 Hugging Face downloads.</p>
         <p class="project-body">Most AI apps ask a chat model for JSON and retry when it breaks. Verdict skips writing text and returns a choice, score, or yes/no with confidence in one step, so normal code knows when to act and when to ask a person. It hit #1 among open models on JevBench with a browser demo, and Verdict 2.0 trained in 8.8 hours on a 6 GB laptop GPU.</p>
         <figure class="fig">
           <div class="fig-art" data-fig="verdict">
@@ -208,7 +210,7 @@
           <figcaption>JevBench score from the 20 September 2026 leaderboard: intelligence, calibration, speed, and cost, 25% each. *Verdict v1.4 was scored on the 231 public tasks; the other rows on all 534.</figcaption>
         </figure>
         <dl class="stats">
-          <div><dt>200,101+</dt><dd>Hugging Face downloads (151,910 in 30 days), and growing still</dd></div>
+          <div><dt>254,187+</dt><dd>Hugging Face downloads (204,500 in 30 days), and growing still</dd></div>
           <div><dt>74.9</dt><dd>JevBench score, #1 open model (beats 35B and GPT-5.6 Luna)</dd></div>
           <div><dt>77.10%</dt><dd>accuracy on 2,000 held-out decisions (0.0636 Brier, 1.44% ECE)</dd></div>
           <div><dt>8.8 h</dt><dd>fine-tuning on one 6 GB GTX 1660 Ti ($0 cloud spend)</dd></div>
@@ -334,6 +336,7 @@
           <div><dt>6 / 6</dt><dd>live attacks blocked · 0 Go deps · any Dockerfile/OCI stack</dd></div>
         </dl>
         <p class="project-links">
+          <a href="writing/sandboxes-from-zero-to-one/">Read the deep dive</a>
           <a href="https://github.com/Heman10x-NGU/branchvm" target="_blank" rel="noopener"><span class="nw">GitHub<span class="ext" aria-hidden="true">↗</span></span></a>
         </p>
       </article>
@@ -871,7 +874,10 @@
     <div class="wrap">
       <h2 id="more-title">Also built</h2>
       <ul class="more">
-        <li><a href="https://github.com/supabase/mcp/pulls?q=is%3Apr+author%3AHeman10x-NGU+is%3Amerged" target="_blank" rel="noopener">Supabase MCP <span class="nw">(upstream)<span class="ext" aria-hidden="true">↗</span></span></a><span>Two merged bug fixes (#588, #591) in Supabase's official MCP server for edge-function import-map resolution and redeploy state.</span></li>
+        <li><a href="https://github.com/vllm-project/vllm/pull/70511" target="_blank" rel="noopener">vLLM <span class="nw">(upstream)<span class="ext" aria-hidden="true">↗</span></span></a><span>Merged frontend fix (#70511) so PIL image parts render cleanly in the Inkling chat renderers.</span></li>
+        <li><a href="https://github.com/kubernetes-sigs/agent-sandbox/pull/2442" target="_blank" rel="noopener">Kubernetes <span class="nw">agent-sandbox<span class="ext" aria-hidden="true">↗</span></span></a><span>Merged controller fix (#2442) in kubernetes-sigs/agent-sandbox to report rejected env injections as EnvVarsInjectionRejected.</span></li>
+        <li><a href="https://github.com/supabase/mcp/pulls?q=is%3Apr+author%3AHeman10x-NGU+is%3Amerged" target="_blank" rel="noopener">Supabase MCP <span class="nw">(upstream)<span class="ext" aria-hidden="true">↗</span></span></a><span>Three merged bug fixes (#588, #591, #639) in Supabase's official MCP server for edge-function import maps and create_project regions.</span></li>
+        <li><a href="https://github.com/google-deepmind/formal-conjectures/pull/8470" target="_blank" rel="noopener">DeepMind <span class="nw">formal-conjectures<span class="ext" aria-hidden="true">↗</span></span></a><span>Merged Lean 4 contribution (#8470) linking the second Palomar proof for stability_threshold_tight.</span></li>
         <li><a href="https://github.com/Heman10x-NGU/scout-deterministic" target="_blank" rel="noopener">scout-<span class="nw">deterministic<span class="ext" aria-hidden="true">↗</span></span></a><span>Four rule-based reward-hacking scanners for Inspect Scout: 0.4 s vs 560 s for the LLM judge on 26 episodes, $0 token cost, 100% recall.</span></li>
         <li><a href="https://github.com/Heman10x-NGU/router-outcome-ledger" target="_blank" rel="noopener">Router Outcome <span class="nw">Ledger<span class="ext" aria-hidden="true">↗</span></span></a><span>Offline evaluation harness mining model-routing failure signals with deterministic replay and HMAC privacy. 45/45 tests.</span></li>
         <li><a href="https://github.com/Heman10x-NGU/agent-board" target="_blank" rel="noopener">Agent <span class="nw">Board<span class="ext" aria-hidden="true">↗</span></span></a><span>Planner, executors, and a review gate. Nothing commits until the verifier passes.</span></li>
@@ -885,6 +891,24 @@
         <li><a href="https://heman10x-ngu.github.io/github-trending-report/" target="_blank" rel="noopener">GitHub Trending <span class="nw">Report<span class="ext" aria-hidden="true">↗</span></span></a><span>Daily GitHub Trending, sorted into categories and scored by repeat appearances.</span></li>
         <li><a href="https://github.com/Heman10x-NGU/unslop" target="_blank" rel="noopener"><span class="nw">Unslop<span class="ext" aria-hidden="true">↗</span></span></a><span>An agent skill that strips AI-writing tells from prose without touching the facts.</span></li>
       </ul>
+    </div>
+  </section>
+
+  <section class="section" id="writing" aria-labelledby="writing-title">
+    <div class="wrap">
+      <h2 id="writing-title">Writing</h2>
+      <article class="project" id="w-sandboxes">
+        <div class="project-head">
+          <h3><a href="writing/sandboxes-from-zero-to-one/">Sandboxes from Zero to One</a></h3>
+          <p class="label">Nov 2026 · 41.7K views on X</p>
+        </div>
+        <p class="hook">Kernels, virtual machines, memory, isolation, and the infrastructure behind AI agents.</p>
+        <p class="project-body">When you hand an AI model a terminal, what stops it from stepping outside its task? This guide walks through sandboxes from first principles: how programs talk to the Linux kernel, containers versus Firecracker microVMs, snapshot restores, shared disk and memory, and offline host proxies, with nine diagrams and real benchmarks from building branchvm.</p>
+        <p class="project-links">
+          <a href="writing/sandboxes-from-zero-to-one/">Read article</a>
+          <a href="https://github.com/Heman10x-NGU/branchvm" target="_blank" rel="noopener">branchvm on <span class="nw">GitHub<span class="ext" aria-hidden="true">↗</span></span></a>
+        </p>
+      </article>
     </div>
   </section>
 
