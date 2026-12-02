@@ -7,15 +7,22 @@
   var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   var audio = null;
 
+  var metaTheme = document.querySelector('meta[name="theme-color"]');
+
   function effectiveTheme() {
     return root.dataset.theme === "light" ? "light" : "dark";
   }
 
   function syncLabel() {
+    var dark = effectiveTheme() === "dark";
     button.setAttribute(
       "aria-label",
-      effectiveTheme() === "dark" ? "Switch to light theme" : "Switch to dark theme"
+      dark ? "Switch to light theme" : "Switch to dark theme"
     );
+    button.setAttribute("aria-pressed", dark ? "true" : "false");
+    if (metaTheme) {
+      metaTheme.setAttribute("content", dark ? "#0b0b0a" : "#fafaf8");
+    }
   }
 
   function apply(next) {
@@ -65,6 +72,7 @@
     }
     var o = origin(event);
     var radius = Math.hypot(Math.max(o.x, innerWidth - o.x), Math.max(o.y, innerHeight - o.y));
+    root.classList.add("theme-switching");
     var transition = document.startViewTransition(function () {
       apply(next);
     });
@@ -76,8 +84,13 @@
             "circle(" + radius + "px at " + o.x + "px " + o.y + "px)",
           ],
         },
-        { duration: 650, easing: "cubic-bezier(0.4, 0, 0.2, 1)", pseudoElement: "::view-transition-new(root)" }
+        { duration: 500, easing: "cubic-bezier(0.4, 0, 0.2, 1)", pseudoElement: "::view-transition-new(root)" }
       );
+    }).catch(function () {
+      // Ignore AbortError when toggling rapidly while a transition is in flight.
+    });
+    transition.finished.catch(function () {}).finally(function () {
+      root.classList.remove("theme-switching");
     });
   });
 
