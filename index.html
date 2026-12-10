@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hemant Kumar</title>
-<meta name="description" content="AI systems engineer at BNY. Model post-training and evaluation, inference kernels (llama.cpp, vLLM, Triton), pure-Go Firecracker microVMs, and calibrated small models (305K+ Hugging Face downloads).">
+<meta name="description" content="AI systems engineer at BNY. Model post-training and evaluation, inference kernels, pure-Go Firecracker microVMs, calibrated small models (305K+ Hugging Face downloads), and 21 merged PRs across vLLM, llama.cpp, Google DeepMind, NVIDIA Dynamo, and Google's Kubernetes.">
 <meta name="theme-color" content="#0b0b0a">
 <meta property="og:title" content="Hemant Kumar, AI systems engineer">
-<meta property="og:description" content="AI systems engineer at BNY. Model post-training and evaluation, inference kernels (llama.cpp, vLLM, Triton), pure-Go Firecracker microVMs, and calibrated small models (305K+ Hugging Face downloads).">
+<meta property="og:description" content="AI systems engineer at BNY. Model post-training and evaluation, inference kernels, pure-Go Firecracker microVMs, calibrated small models (305K+ Hugging Face downloads), and 21 merged PRs across vLLM, llama.cpp, Google DeepMind, NVIDIA Dynamo, and Google's Kubernetes.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://hemantkumar.pages.dev/">
 <link rel="canonical" href="https://hemantkumar.pages.dev/">
@@ -62,22 +62,22 @@
       <img class="avatar" src="/hemant-avatar-halftone.webp" alt="Hemant Kumar" width="72" height="72">
       <h1>Hemant Kumar</h1>
       <p class="lead">AI systems engineer · Post-training, inference, and agent execution harnesses</p>
-      <p>I design, train, evaluate, and speed up AI systems: small calibrated models, inference engines, isolated microVM execution harnesses, and context systems. By day, I work in Applied AI at BNY on agentic RAG, multi-agent tooling, and high-throughput financial platforms.</p>
-      <p>Outside work, I post-train and dissect looped MoE models, write C++, Metal, and Triton kernels, build local Firecracker sandboxes, and fix bugs upstream in vLLM, llama.cpp, NVIDIA Dynamo, and Kubernetes.</p>
+      <p>I design, train, evaluate, and speed up AI systems: small calibrated models, inference engines, isolated microVM execution harnesses, and context systems. By day, I build AI agents and workflow automation for BNY's Collateral One platform, which manages collateral for hedge fund and HFT clients.</p>
+      <p>Outside work, I post-train and dissect looped MoE models, write C++, Metal, and Triton kernels, build local Firecracker sandboxes, and merge upstream fixes in vLLM, llama.cpp, Google DeepMind, NVIDIA Dynamo, and Google's Kubernetes.</p>
       <p class="links"><a href="https://github.com/Heman10x-NGU" target="_blank" rel="noopener"><span class="nw">GitHub<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="https://huggingface.co/heman10x" target="_blank" rel="noopener">Hugging <span class="nw">Face<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="https://x.com/heman10x" target="_blank" rel="noopener"><span class="nw">X<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="https://www.linkedin.com/in/heman10x/" target="_blank" rel="noopener"><span class="nw">LinkedIn<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="mailto:heman10x@gmail.com">Email</a></p>
 
       <dl class="stats">
         <div><dt>305,860+</dt><dd>Hugging Face downloads (201K in 30 days), and growing still</dd></div>
-        <div><dt>21 merged</dt><dd>upstream PRs in vLLM, llama.cpp, DeepMind, Dynamo, K8s, Supabase</dd></div>
-        <div><dt>~$100B / day</dt><dd>financial platforms supported at BNY</dd></div>
-        <div><dt>9 solved</dt><dd>open math conjectures in Lean 4 (4 PRs merged in DeepMind)</dd></div>
+        <div><dt>21 merged</dt><dd>upstream PRs in vLLM, llama.cpp, Google DeepMind, NVIDIA Dynamo, and Google's Kubernetes</dd></div>
+        <div><dt>~$100B / day</dt><dd>Collateral One workflows supported for hedge fund &amp; HFT clients at BNY</dd></div>
+        <div><dt>9 solved</dt><dd>open math conjectures in Lean 4 (4 PRs merged in Google DeepMind)</dd></div>
       </dl>
 
       <div class="now">
         <p class="label">Now · December 2026</p>
         <dl class="rows">
-          <div><dt class="label">Upstream</dt><dd>Landed 15 merged PRs this month across <a href="#open-source">vLLM, llama.cpp, NVIDIA Dynamo, Google DeepMind, and Supabase</a>, and saw my Kubernetes agent-sandbox controller fix ship in production release <a href="https://github.com/kubernetes-sigs/agent-sandbox/releases/tag/v1.0.13" target="_blank" rel="noopener">v1.0.13<span class="ext" aria-hidden="true">↗</span></a>.</dd></div>
-          <div><dt class="label">Experiments</dt><dd>Post-trained Inkling-2-Mini on unseen Lean 4 helper lemmas (pass@4 9% to 24%, zero regressions) with Coda-Lens probes and causal negative controls, and built zero-training cross-loop KV compression (3x 128K batch capacity, 1.505x Triton decode).</dd></div>
+          <div><dt class="label">Upstream</dt><dd>Merged 15 upstream PRs this month across <a href="#open-source">vLLM, llama.cpp, Google DeepMind, NVIDIA Dynamo, and Supabase</a>, and my fix in Google's Kubernetes agent-sandbox controller shipped in production release <a href="https://github.com/kubernetes-sigs/agent-sandbox/releases/tag/v1.0.13" target="_blank" rel="noopener">v1.0.13<span class="ext" aria-hidden="true">↗</span></a>.</dd></div>
+          <div><dt class="label">Experiments</dt><dd>Post-trained Inkling 2 Mini on unseen Lean 4 helper lemmas (pass@4 9% to 24%, zero regressions) and built a zero-training cross-loop KV compression Triton kernel (3x 128K batch capacity).</dd></div>
           <div><dt class="label">Published</dt><dd>Five first-principles systems guides in <a href="#blogs">Blogs</a> covering vLLM and SGLang, LLM serving and inference, agent sandboxes, and post-quantum cryptography.</dd></div>
           <div><dt class="label">In review</dt><dd>17 open upstream PRs across vLLM, SGLang, NVIDIA Dynamo, Google DeepMind, and Supabase.</dd></div>
         </dl>
@@ -355,7 +355,8 @@
           <p class="label">2026 · C++ / Metal / Triton / Post-training</p>
         </div>
         <p class="hook">15x faster long-context decode on a 16 GB Mac, an 8.5x VRAM reduction merged into llama.cpp, a 1.505x Triton KV-compression kernel, and Lean 4 post-training on Inkling 2 Mini (26.4B looped MoE).</p>
-        <p class="project-body">Started within 48 hours of Inkling 2 Mini's release. On a 16 GB MacBook Air, long prompts spilled into swap and dropped speed to 1.2 tok/s; cutting the working buffer 8x restored 18.4 tok/s, and three llama.cpp patches profiled layers and cut 893 redundant Metal dispatches per token. Since then, I upstreamed an 8.5x CUDA compute-buffer fix to llama.cpp (#33256) and built zero-training cross-loop KV compression (32.00 down to 10.09 KiB/tok, 3x 128K batch capacity, 31/32 exact retrieval, 1.505x fused Triton decode). I also post-trained the 4-bit model on post-cutoff Lean 4 helper lemmas (pass@1 5% to 15%, pass@4 9% to 24%, zero regressions, p = 6.1e-5), using Coda-Lens probes to cut Loop-3 'sorry' probability from 0.7784 to 0.0684 on 32/32 dev prompts.</p>
+        <p class="project-body">Within 48 hours of Thinking Machines releasing Inkling 2 Mini, I profiled it on a 16 GB MacBook Air where long prompts spilled into swap at 1.2 tok/s. Cutting its working buffer 8x restored 18.4 tok/s, and three local llama.cpp patches profiled every layer and removed 893 redundant Metal dispatches per token. That debugging also uncovered a looped-layer VRAM bug in ggml, which I fixed and merged upstream in llama.cpp (#33256) to cut CUDA compute memory 8.5x.</p>
+        <p class="project-body">Two follow-up experiments pushed the same model further. Because Inkling loops layers 6 to 17 three times with no RoPE, I folded those repeated KV slots with zero-training KQ-SVD plus FP8/UINT4 quantization (32.00 down to 10.09 KiB/tok, 3x 128K batch capacity, 31/32 exact retrieval, and 1.505x fused Triton decode). I then post-trained the 4-bit model on post-cutoff Lean 4 helper lemmas, lifting pass@4 from 9% to 24% with zero regressions (p = 6.1e-5) after Coda-Lens probes showed base putting 0.7784 probability on 'sorry' at Loop 3 (cut to 0.0684 on 32/32 dev prompts).</p>
         <figure class="fig">
           <div class="fig-art" data-fig="inkling-lab">
 <div class="fig-wide">
@@ -582,7 +583,7 @@
           <h3><a href="writing/sandboxes-from-zero-to-one/">Sandboxes from Zero to One</a></h3>
           <p class="label">Nov 2026 · 41.7K views on X · 9 diagrams</p>
         </div>
-        <p class="project-body">Kernels, virtual machines, memory, isolation, and the infrastructure behind AI agents. Written while building branchvm: system calls, containers vs Firecracker microVMs, snapshot restores, shared CoW disk and memory, and offline host proxies.</p>
+        <p class="project-body">Written while building branchvm, this guide explains AI agent sandboxes from the ground up: system calls, containers vs Firecracker microVMs, snapshot restores, shared CoW disk and memory, and offline host proxies.</p>
         <p class="project-links">
           <a href="writing/sandboxes-from-zero-to-one/">Read article</a>
           <a href="https://x.com/heman10x/status/2127188624735457667" target="_blank" rel="noopener">Read on <span class="nw">X<span class="ext" aria-hidden="true">↗</span></span></a>
@@ -595,13 +596,91 @@
   <section class="section" id="open-source" aria-labelledby="oss-title">
     <div class="wrap">
       <h2 id="oss-title">Open source</h2>
-      <p class="reading-intro">21 merged upstream PRs across 9 production repositories in inference runtimes, sandbox controllers, formal math, and developer tooling, with 17 more open in review.</p>
+      <p class="reading-intro">21 merged upstream PRs across 9 production repositories, including vLLM, llama.cpp, Google DeepMind, NVIDIA Dynamo, and Google's Kubernetes, with 17 more open in review.</p>
+
+      <figure class="fig" style="margin-top:0;margin-bottom:28px">
+        <div class="fig-art" data-fig="oss-llamacpp">
+<div class="fig-wide">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 250" width="100%" role="img" aria-labelledby="oss-llama-title oss-llama-desc">
+  <title id="oss-llama-title">Merged llama.cpp PR #33256: CUDA compute buffer reduction and prefill speedup on Inkling 2 Mini</title>
+  <desc id="oss-llama-desc">Three benchmark comparisons for merged llama.cpp PR #33256 on an NVIDIA L4 GPU with Inkling-2-Mini-IQ4_NL. CUDA0 compute buffer at -cmoe -ub 512 drops from 6,736.56 MiB on master to 787.86 MiB in PR #33256 (8.5x smaller, 88% reduction). CUDA0 compute buffer at -cmoe -ub 2048 drops from 7,245.48 MiB to 3,151.45 MiB (2.3x smaller, 56% reduction). Prefill throughput pp512 with looped experts on GPU increases from 474.24 tok/s to 547.14 tok/s (15% faster).</desc>
+
+  <text class="f-small f-muted" x="0" y="14" letter-spacing="0.06em">CUDA0 COMPUTE BUFFER (-CMOE -UB 512)</text>
+  <text class="f-label f-ink" x="0" y="36">llama.cpp master</text>
+  <rect class="f-bar" x="176" y="23" width="280" height="16" rx="2"/>
+  <text class="f-num f-muted" x="466" y="36">6,736.56 MiB</text>
+  <text class="f-label f-ink" x="0" y="60" font-weight="600">PR #33256 (merged)</text>
+  <rect class="f-ink" x="176" y="47" width="32.7" height="16" rx="2"/>
+  <text class="f-num f-ink" x="218" y="60">787.86 MiB</text>
+  <text class="f-label f-ink" x="312" y="60" font-weight="600">8.5x smaller (-88%)</text>
+
+  <line class="f-line" x1="0" y1="80" x2="640" y2="80"/>
+
+  <text class="f-small f-muted" x="0" y="100" letter-spacing="0.06em">CUDA0 COMPUTE BUFFER (-CMOE -UB 2048)</text>
+  <text class="f-label f-ink" x="0" y="122">llama.cpp master</text>
+  <rect class="f-bar" x="176" y="109" width="280" height="16" rx="2"/>
+  <text class="f-num f-muted" x="466" y="122">7,245.48 MiB</text>
+  <text class="f-label f-ink" x="0" y="146" font-weight="600">PR #33256 (merged)</text>
+  <rect class="f-ink" x="176" y="133" width="121.8" height="16" rx="2"/>
+  <text class="f-num f-ink" x="307" y="146">3,151.45 MiB</text>
+  <text class="f-label f-ink" x="412" y="146" font-weight="600">2.3x smaller (-56%)</text>
+
+  <line class="f-line" x1="0" y1="166" x2="640" y2="166"/>
+
+  <text class="f-small f-muted" x="0" y="186" letter-spacing="0.06em">PREFILL SPEED (PP512, LOOPED EXPERTS ON GPU)</text>
+  <text class="f-label f-ink" x="0" y="208">llama.cpp master</text>
+  <rect class="f-bar" x="176" y="195" width="242.7" height="16" rx="2"/>
+  <text class="f-num f-muted" x="428" y="208">474.24 tok/s</text>
+  <text class="f-label f-ink" x="0" y="232" font-weight="600">PR #33256 (merged)</text>
+  <rect class="f-ink" x="176" y="219" width="280" height="16" rx="2"/>
+  <text class="f-num f-ink" x="466" y="232">547.14 tok/s</text>
+  <text class="f-label f-ink" x="568" y="232" font-weight="600">+15%</text>
+</svg>
+</div>
+<div class="fig-narrow">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 356" width="100%" role="img" aria-labelledby="oss-llama-narrow-title oss-llama-narrow-desc">
+  <title id="oss-llama-narrow-title">Merged llama.cpp PR #33256: CUDA compute buffer reduction and prefill speedup on Inkling 2 Mini</title>
+  <desc id="oss-llama-narrow-desc">CUDA0 compute buffer drops from 6,736.56 MiB to 787.86 MiB at -ub 512 (8.5x smaller), from 7,245.48 MiB to 3,151.45 MiB at -ub 2048 (2.3x smaller), and prefill increases from 474.24 to 547.14 tok/s (+15%).</desc>
+
+  <text class="f-small f-muted" x="0" y="14" letter-spacing="0.06em">CUDA0 BUFFER (-CMOE -UB 512)</text>
+  <text class="f-label f-ink" x="0" y="34">llama.cpp master</text>
+  <rect class="f-bar" x="0" y="42" width="240" height="16" rx="2"/>
+  <text class="f-num f-muted" x="248" y="54">6,737 MiB</text>
+  <text class="f-label f-ink" x="0" y="76" font-weight="600">PR #33256 (merged)</text>
+  <rect class="f-ink" x="0" y="84" width="28" height="16" rx="2"/>
+  <text class="f-num f-ink" x="36" y="96">788 MiB · 8.5x smaller</text>
+
+  <line class="f-line" x1="0" y1="114" x2="340" y2="114"/>
+
+  <text class="f-small f-muted" x="0" y="134" letter-spacing="0.06em">CUDA0 BUFFER (-CMOE -UB 2048)</text>
+  <text class="f-label f-ink" x="0" y="154">llama.cpp master</text>
+  <rect class="f-bar" x="0" y="162" width="240" height="16" rx="2"/>
+  <text class="f-num f-muted" x="248" y="174">7,245 MiB</text>
+  <text class="f-label f-ink" x="0" y="196" font-weight="600">PR #33256 (merged)</text>
+  <rect class="f-ink" x="0" y="204" width="104" height="16" rx="2"/>
+  <text class="f-num f-ink" x="112" y="216">3,151 MiB · 2.3x smaller</text>
+
+  <line class="f-line" x1="0" y1="234" x2="340" y2="234"/>
+
+  <text class="f-small f-muted" x="0" y="254" letter-spacing="0.06em">PREFILL (PP512, LOOPED EXPERTS ON GPU)</text>
+  <text class="f-label f-ink" x="0" y="274">llama.cpp master</text>
+  <rect class="f-bar" x="0" y="282" width="208" height="16" rx="2"/>
+  <text class="f-num f-muted" x="216" y="294">474.2 t/s</text>
+  <text class="f-label f-ink" x="0" y="316" font-weight="600">PR #33256 (merged)</text>
+  <rect class="f-ink" x="0" y="324" width="240" height="16" rx="2"/>
+  <text class="f-num f-ink" x="248" y="336">547.1 t/s (+15%)</text>
+</svg>
+</div>
+        </div><!-- /fig-art -->
+        <figcaption>Merged in <a href="https://github.com/ggml-org/llama.cpp/pull/33256" target="_blank" rel="noopener">ggml-org/llama.cpp#33256<span class="ext" aria-hidden="true">↗</span></a> (Inkling-2-Mini-IQ4_NL on NVIDIA L4, mean of 3 alternating runs). Perplexity stayed exact at 7.6937 vs 7.6937 on wikitext-2 (mean KLD 0.000000).</figcaption>
+      </figure>
+
       <ul class="more">
-        <li><a href="https://github.com/ggml-org/llama.cpp/pull/33256" target="_blank" rel="noopener"><span class="nw">llama.cpp<span class="ext" aria-hidden="true">↗</span></span></a><span>Gave each split of a looped layer its own short-lived GPU copy in ggml_backend_sched (#33256). Cut CUDA0 compute buffer 8.5x on Inkling 2 Mini (6,736.56 to 787.86 MiB at -cmoe -ub 512; 7,245.48 to 3,151.45 MiB at -ub 2048) with exact perplexity parity (7.6937, mean KLD 0.000000) and 15% faster prefill (474.24 to 547.14 tok/s) when looped experts sit on GPU.</span></li>
+        <li><a href="https://github.com/ggml-org/llama.cpp/pull/33256" target="_blank" rel="noopener"><span class="nw">llama.cpp<span class="ext" aria-hidden="true">↗</span></span></a><span>Gave each pass of a looped layer its own short-lived GPU copy in ggml_backend_sched (#33256) instead of pinning all 12 copies in VRAM at once, cutting CUDA compute memory up to 8.5x with zero perplexity drift and 15% faster GPU-expert prefill.</span></li>
         <li><a href="https://github.com/vllm-project/vllm/pulls?q=is%3Apr+author%3AHeman10x-NGU+is%3Amerged" target="_blank" rel="noopener">vLLM (8 <span class="nw">merged)<span class="ext" aria-hidden="true">↗</span></span></a><span>Fixed KV offload tiering pinning (#72944) and ARC eviction past ineligible shared T1 chunks (#72778), freed leaked multimodal encoder cache hits in the scheduler (#70242), fixed four Rust frontend bugs on /v1/*/render and /v1/messages (#72777, #72564, #71714, #71713), and fixed Inkling PIL image rendering (#70511).</span></li>
         <li><a href="https://github.com/google-deepmind/formal-conjectures/pulls?q=is%3Apr+author%3AHeman10x-NGU+is%3Amerged" target="_blank" rel="noopener">Google DeepMind (4 <span class="nw">merged)<span class="ext" aria-hidden="true">↗</span></span></a><span>Merged a Palomar-verified Lean 4 disproof of the ECAI 2025 stability threshold conjecture for all odd N ≥ 7 (#8470), added 2026 bounds and disproof records for Bloch's constant (#9004) and Tuza's conjecture (#9005), and reclassified Ferreira's prime-gap conjectures (#9002).</span></li>
         <li><a href="https://github.com/ai-dynamo/dynamo/pull/20241" target="_blank" rel="noopener">NVIDIA <span class="nw">Dynamo<span class="ext" aria-hidden="true">↗</span></span></a><span>Fixed the Anthropic frontend so dropped non-streaming requests are recorded as cancelled (#20241).</span></li>
-        <li><a href="https://github.com/kubernetes-sigs/agent-sandbox/pull/2442" target="_blank" rel="noopener">Kubernetes <span class="nw">agent-sandbox<span class="ext" aria-hidden="true">↗</span></span></a><span>Updated the SandboxClaim controller so rejected env-var overrides and missing target containers fail fast as EnvVarsInjectionRejected instead of retrying until SDK timeout (#2442, shipped in production release v1.0.13).</span></li>
+        <li><a href="https://github.com/kubernetes-sigs/agent-sandbox/pull/2442" target="_blank" rel="noopener">Google's Kubernetes <span class="nw">agent-sandbox<span class="ext" aria-hidden="true">↗</span></span></a><span>Updated the SandboxClaim controller in Kubernetes SIG Apps so rejected env-var overrides and missing target containers fail fast as EnvVarsInjectionRejected instead of retrying until SDK timeout (#2442, shipped in production release v1.0.13).</span></li>
         <li><a href="https://github.com/search?q=is%3Apr+author%3AHeman10x-NGU+is%3Amerged+org%3Asupabase&amp;type=pullrequests" target="_blank" rel="noopener">Supabase (5 <span class="nw">merged)<span class="ext" aria-hidden="true">↗</span></span></a><span>Fixed S3 AbortMultipartUpload to return 204 No Content (storage #1742), fixed MCP edge-function import-map path resolution, stale redeploy reuse, and us-west-2 region handling (mcp #588, #591, #639), and fixed a Llamafile OpenAI SDK example (#54191).</span></li>
         <li><a href="https://github.com/Skyvern-AI/skyvern/pull/7769" target="_blank" rel="noopener"><span class="nw">Skyvern<span class="ext" aria-hidden="true">↗</span></span></a><span>Replaced a database-specific distinct step count query with portable SQL (#7769).</span></li>
       </ul>
@@ -628,7 +707,7 @@
         <p><strong>BNY</strong> Applied AI Engineer</p>
         <p class="label">Jul 2024 to now</p>
       </div>
-      <p class="job-note">Banking is a strict place to run probabilistic models: latency budgets are tight, sensitive data cannot leak, and silent failures are unacceptable. I own architecture, evaluation design, and production reliability across our agentic RAG systems, multi-agent workflows, MCP servers, and Python/Go services supporting platforms that move about $100B a day.</p>
+      <p class="job-note">I work on Collateral One, BNY's collateral management platform for hedge fund and HFT clients, supporting workflows that move about $100B a day. Banking leaves little room for guesswork: latency budgets are tight, client data cannot leak, and silent model errors break downstream operations. I build AI agents, agentic RAG pipelines, MCP servers, and Python/Go services to automate business logic inside that platform, owning architecture, eval design, and production reliability.</p>
     </div>
   </section>
 
