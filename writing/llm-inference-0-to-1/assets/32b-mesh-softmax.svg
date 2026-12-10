@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img" aria-label="2D mesh sharding across Y and Z axes and sequence-sharded global softmax merging">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#352e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="620" fill="#faf6ed"/>
+
+  <!-- Header -->
+  <text x="56" y="74" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="36" font-weight="700" fill="#352e26" letter-spacing="-0.5">2D mesh sharding and sequence-sharded softmax</text>
+  <text x="56" y="110" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="20" fill="#756758">How query and KV shards map to axes (Y, Z), and how partial attention merges safely.</text>
+  <line x1="56" y1="136" x2="1144" y2="136" stroke="#ded2bd" stroke-width="1.5"/>
+
+  <!-- Center vertical divider -->
+  <line x1="600" y1="168" x2="600" y2="578" stroke="#ded2bd" stroke-width="1.5"/>
+
+  <!-- LEFT PANEL: 2D Mesh -->
+  <text x="56" y="192" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="22" font-weight="700" fill="#352e26">1. 2D mesh: Y (KV heads) × Z (requests)</text>
+
+  <!-- Z axis horizontal arrow -->
+  <text x="342" y="242" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="17" fill="#352e26" text-anchor="middle">Z axis: user requests (B)</text>
+  <line x1="132" y1="256" x2="546" y2="256" stroke="#352e26" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Y axis vertical arrow -->
+  <text x="86" y="394" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="17" fill="#352e26" text-anchor="middle" transform="rotate(-90 86 394)">Y axis: KV heads (K)</text>
+  <line x1="112" y1="504" x2="112" y2="278" stroke="#352e26" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- GPU 0 -->
+  <g transform="translate(132, 276)">
+    <rect width="198" height="106" rx="12" fill="#d3dec7" stroke="#657d59" stroke-width="1.5"/>
+    <text x="99" y="32" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="17" font-weight="600" fill="#352e26" text-anchor="middle">GPU 0</text>
+    <rect x="14" y="48" width="38" height="40" rx="6" fill="#d8be96" stroke="#8b7350" stroke-width="1.2"/>
+    <text x="33" y="74" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#352e26" text-anchor="middle">Q</text>
+    <rect x="58" y="48" width="38" height="40" rx="6" fill="#d8be96" stroke="#8b7350" stroke-width="1.2"/>
+    <text x="77" y="74" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#352e26" text-anchor="middle">Q</text>
+    <rect x="102" y="48" width="38" height="40" rx="6" fill="#b7c8a8" stroke="#536848" stroke-width="1.2"/>
+    <text x="121" y="74" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="600" fill="#352e26" text-anchor="middle">KV</text>
+    <rect x="146" y="48" width="38" height="40" rx="6" fill="#b7c8a8" stroke="#536848" stroke-width="1.2"/>
+    <text x="165" y="74" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="600" fill="#352e26" text-anchor="middle">KV</text>
+  </g>
+
+  <!-- GPU 1 -->
+  <g transform="translate(348, 276)">
+    <rect width="198" height="106" rx="12" fill="#e5d3b7" stroke="#9e7f55" stroke-width="1.5"/>
+    <text x="99" y="32" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="17" font-weight="600" fill="#352e26" text-anchor="middle">GPU 1</text>
+    <rect x="14" y="48" width="38" height="40" rx="6" fill="#d8be96" stroke="#8b7350" stroke-width="1.2"/>
+    <text x="33" y="74" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#352e26" text-anchor="middle">Q</text>
+    <rect x="58" y="48" width="38" height="40" rx="6" fill="#d8be96" stroke="#8b7350" stroke-width="1.2"/>
+    <text x="77" y="74" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#352e26" text-anchor="middle">Q</text>
+    <rect x="102" y="48" width="38" height="40" rx="6" fill="#b7c8a8" stroke="#536848" stroke-width="1.2"/>
+    <text x="121" y="74" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="600" fill="#352e26" text-anchor="middle">KV</text>
+    <rect x="146" y="48" width="38" height="40" rx="6" fill="#b7c8a8" stroke="#536848" stroke-width="1.2"/>
+    <text x="165" y="74" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="600" fill="#352e26" text-anchor="middle">KV</text>
+  </g>
+
+  <!-- GPU 2 -->
+  <g transform="translate(132, 400)">
+    <rect width="198" height="106" rx="12" fill="#d3dec7" stroke="#657d59" stroke-width="1.5"/>
+    <text x="99" y="32" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="17" font-weight="600" fill="#352e26" text-anchor="middle">GPU 2</text>
+    <rect x="14" y="48" width="38" height="40" rx="6" fill="#d8be96" stroke="#8b7350" stroke-width="1.2"/>
+    <text x="33" y="74" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#352e26" text-anchor="middle">Q</text>
+    <rect x="58" y="48" width="38" height="40" rx="6" fill="#d8be96" stroke="#8b7350" stroke-width="1.2"/>
+    <text x="77" y="74" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#352e26" text-anchor="middle">Q</text>
+    <rect x="102" y="48" width="38" height="40" rx="6" fill="#b7c8a8" stroke="#536848" stroke-width="1.2"/>
+    <text x="121" y="74" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="600" fill="#352e26" text-anchor="middle">KV</text>
+    <rect x="146" y="48" width="38" height="40" rx="6" fill="#b7c8a8" stroke="#536848" stroke-width="1.2"/>
+    <text x="165" y="74" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="600" fill="#352e26" text-anchor="middle">KV</text>
+  </g>
+
+  <!-- GPU 3 -->
+  <g transform="translate(348, 400)">
+    <rect width="198" height="106" rx="12" fill="#e5d3b7" stroke="#9e7f55" stroke-width="1.5"/>
+    <text x="99" y="32" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="17" font-weight="600" fill="#352e26" text-anchor="middle">GPU 3</text>
+    <rect x="14" y="48" width="38" height="40" rx="6" fill="#d8be96" stroke="#8b7350" stroke-width="1.2"/>
+    <text x="33" y="74" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#352e26" text-anchor="middle">Q</text>
+    <rect x="58" y="48" width="38" height="40" rx="6" fill="#d8be96" stroke="#8b7350" stroke-width="1.2"/>
+    <text x="77" y="74" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#352e26" text-anchor="middle">Q</text>
+    <rect x="102" y="48" width="38" height="40" rx="6" fill="#b7c8a8" stroke="#536848" stroke-width="1.2"/>
+    <text x="121" y="74" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="600" fill="#352e26" text-anchor="middle">KV</text>
+    <rect x="146" y="48" width="38" height="40" rx="6" fill="#b7c8a8" stroke="#536848" stroke-width="1.2"/>
+    <text x="165" y="74" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="600" fill="#352e26" text-anchor="middle">KV</text>
+  </g>
+
+  <text x="340" y="546" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="16.5" fill="#352e26" text-anchor="middle">G = N / K query heads per KV head;</text>
+  <text x="340" y="570" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="16.5" fill="#352e26" text-anchor="middle">AllToAll routes small Q to local KV.</text>
+
+  <!-- RIGHT PANEL: Sequence-sharded global softmax -->
+  <text x="646" y="192" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="22" font-weight="700" fill="#352e26">2. Sequence-sharded global softmax</text>
+
+  <!-- Chip A row -->
+  <rect x="646" y="282" width="166" height="68" rx="34" fill="#d8d1e0" stroke="#857b91" stroke-width="1.5"/>
+  <text x="729" y="311" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="16.5" font-weight="600" fill="#352e26" text-anchor="middle">Chip A:</text>
+  <text x="729" y="333" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="16" fill="#352e26" text-anchor="middle">Tokens 1–4K</text>
+
+  <line x1="812" y1="316" x2="844" y2="316" stroke="#352e26" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="850" y="282" width="142" height="68" rx="10" fill="#dfd0b8" stroke="#8f7854" stroke-width="1.5"/>
+  <text x="921" y="311" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#352e26" text-anchor="middle">Partial sum</text>
+  <text x="921" y="333" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="16" fill="#352e26" text-anchor="middle">+ local max</text>
+
+  <!-- Chip B row -->
+  <rect x="646" y="416" width="166" height="68" rx="34" fill="#d8d1e0" stroke="#857b91" stroke-width="1.5"/>
+  <text x="729" y="445" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="16.5" font-weight="600" fill="#352e26" text-anchor="middle">Chip B:</text>
+  <text x="729" y="467" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="16" fill="#352e26" text-anchor="middle">Tokens 4K–8K</text>
+
+  <line x1="812" y1="450" x2="844" y2="450" stroke="#352e26" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="850" y="416" width="142" height="68" rx="10" fill="#dfd0b8" stroke="#8f7854" stroke-width="1.5"/>
+  <text x="921" y="445" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#352e26" text-anchor="middle">Partial sum</text>
+  <text x="921" y="467" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="16" fill="#352e26" text-anchor="middle">+ local max</text>
+
+  <!-- Merge connectors -->
+  <path d="M 992 316 L 1012 316 L 1012 368 L 1028 368" fill="none" stroke="#352e26" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <path d="M 992 450 L 1012 450 L 1012 398 L 1028 398" fill="none" stroke="#352e26" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+
+  <!-- Online softmax box -->
+  <rect x="1034" y="276" width="114" height="214" rx="12" fill="#657d59" stroke="#4c6142" stroke-width="1.5"/>
+  <text x="1091" y="352" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="16.5" font-weight="600" fill="#faf6ed" text-anchor="middle">Online</text>
+  <text x="1091" y="375" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="16.5" font-weight="600" fill="#faf6ed" text-anchor="middle">softmax</text>
+  <text x="1091" y="398" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="16.5" font-weight="600" fill="#faf6ed" text-anchor="middle">rescale</text>
+  <text x="1091" y="421" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="16.5" font-weight="600" fill="#faf6ed" text-anchor="middle">&amp; merge</text>
+
+  <text x="896" y="546" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="16.5" fill="#756758" text-anchor="middle">Do not average directly; rescale with</text>
+  <text x="896" y="570" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="16.5" fill="#756758" text-anchor="middle">global max before combining.</text>
+</svg>

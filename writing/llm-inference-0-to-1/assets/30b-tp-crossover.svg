@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img" aria-label="Tensor-parallel bandwidth crossover comparing local HBM weight reads against inter-chip activation transfers">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#352e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="620" fill="#faf6ed"/>
+
+  <!-- Header -->
+  <text x="56" y="74" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="36" font-weight="700" fill="#352e26" letter-spacing="-0.5">Tensor-parallel bandwidth crossover</text>
+  <text x="56" y="110" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="20" fill="#756758">Comparing local HBM weight reads against inter-chip activation transfers.</text>
+  <line x1="56" y1="136" x2="1144" y2="136" stroke="#ded2bd" stroke-width="1.5"/>
+
+  <!-- Left panel: Chart -->
+  <g transform="translate(0,0)">
+    <!-- Subtle horizontal gridlines -->
+    <line x1="120" y1="210" x2="700" y2="210" stroke="#ece2cf" stroke-width="1"/>
+    <line x1="120" y1="290" x2="700" y2="290" stroke="#ece2cf" stroke-width="1"/>
+    <line x1="120" y1="370" x2="700" y2="370" stroke="#ece2cf" stroke-width="1"/>
+    <line x1="120" y1="450" x2="700" y2="450" stroke="#ece2cf" stroke-width="1"/>
+
+    <!-- Axes -->
+    <line x1="120" y1="490" x2="120" y2="178" stroke="#352e26" stroke-width="2.2" marker-end="url(#arrow)"/>
+    <line x1="120" y1="490" x2="710" y2="490" stroke="#352e26" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+    <!-- Axis titles -->
+    <text x="76" y="335" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="19" fill="#352e26" text-anchor="middle" transform="rotate(-90 76 335)">Time per layer</text>
+    <text x="415" y="534" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="19" fill="#352e26" text-anchor="middle">Tensor-parallel chips (Y)</text>
+
+    <!-- Flat cable transfer line -->
+    <line x1="122" y1="364" x2="696" y2="364" stroke="#657d59" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- Downward weight read curve (1/Y shape) crossing y=364 at x=360 -->
+    <path d="M 155 186 C 195 270, 260 326, 360 364 C 460 402, 575 418, 696 428" fill="none" stroke="#c5a67a" stroke-width="4.5" stroke-linecap="round"/>
+
+    <!-- Dashed drop line & crossover dot -->
+    <line x1="360" y1="364" x2="360" y2="488" stroke="#756758" stroke-width="2" stroke-dasharray="7 6"/>
+    <circle cx="360" cy="364" r="8.5" fill="#657d59" stroke="#faf6ed" stroke-width="2.5"/>
+
+    <!-- Curve labels -->
+    <text x="220" y="232" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="19" font-weight="600" fill="#352e26">Weight read: 2DF / (Y × M)</text>
+    <text x="424" y="346" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="19" font-weight="600" fill="#352e26">Cable transfer: 2BD / J</text>
+    <text x="378" y="466" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="19" font-weight="600" fill="#352e26">Crossover: Y = F / (B × β)</text>
+  </g>
+
+  <!-- Right panel: Worked example card -->
+  <g transform="translate(765, 178)">
+    <rect x="0" y="0" width="379" height="334" rx="16" fill="#f1e7d5" stroke="#ded2bd" stroke-width="1.5"/>
+    <text x="190" y="54" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="22" font-weight="700" fill="#352e26" text-anchor="middle">Worked example (β = 8)</text>
+    <line x1="28" y1="78" x2="351" y2="78" stroke="#ded2bd" stroke-width="1.2"/>
+
+    <text x="32" y="124" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="19" fill="#5b5146">MLP width</text>
+    <text x="347" y="124" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="19" font-weight="600" fill="#352e26" text-anchor="end">F = 16,384</text>
+    <line x1="28" y1="148" x2="351" y2="148" stroke="#ded2bd" stroke-width="1.2"/>
+
+    <text x="32" y="194" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="19" fill="#5b5146">Batch size</text>
+    <text x="347" y="194" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="19" font-weight="600" fill="#352e26" text-anchor="end">B = 32</text>
+
+    <rect x="28" y="242" width="323" height="58" rx="29" fill="#657d59"/>
+    <text x="190" y="278" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="20" font-weight="600" fill="#faf6ed" text-anchor="middle">Ideal limit: Y = 64 chips</text>
+  </g>
+
+  <!-- Footnote -->
+  <text x="56" y="586" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="15" fill="#756758">Real clusters hit fixed per-hop network latency before reaching 64 chips.</text>
+</svg>

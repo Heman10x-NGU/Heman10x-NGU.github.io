@@ -1,0 +1,535 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="How one request moves through vLLM, SGLang, and TensorRT-LLM: virtual memory for GPUs, prefix trees, compiled runtimes, multimodal caches, and real production code.">
+<meta property="og:title" content="vLLM &amp; SGLang 0 to 1">
+<meta property="og:description" content="How one request moves through vLLM, SGLang, and TensorRT-LLM: virtual memory for GPUs, prefix trees, compiled runtimes, multimodal caches, and real production code.">
+<meta property="og:type" content="article">
+<title>vLLM &amp; SGLang 0 to 1 | PagedAttention, RadixAttention, TensorRT-LLM, and code trace</title>
+<style>:root{color-scheme:light;--paper:#faf6ed;--cream:#f4ebdc;--ink:#332c24;--muted:#756859;--line:#ded2bd;--olive:#5b734f;--link:#45663c;--sand:#c5a67a;--sidebar:252px}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-size:19px;line-height:1.78;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--olive);outline-offset:4px}.sitebar{border-bottom:1px solid var(--line);padding:16px max(24px,calc((100vw - 1160px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 13px/1.3 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase}.sitebar a{text-decoration:none;color:var(--ink)}.sitebar span{color:var(--muted);font-size:11px;letter-spacing:.06em;text-align:right}.layout{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr);gap:52px;padding:0 28px 64px}.sidebar{position:sticky;top:18px;align-self:start;margin-top:58px;max-height:calc(100vh - 35px);overflow-y:auto;font:14px/1.45 system-ui,sans-serif;scrollbar-width:thin;padding-right:14px}.sidebar .eyebrow{margin:0 0 15px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.sidebar a{display:block;padding:8px 0;color:var(--muted);text-decoration:none;border-bottom:1px solid #e7ddcc;font-size:13px;line-height:1.48;transition:color .15s}.sidebar a:hover,.sidebar a.active{color:var(--olive);font-weight:600}.sidebar a:last-of-type{border-bottom:0}.sidebar button{display:block;margin:24px 0 12px;background:transparent;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:9px 12px;font:600 12px system-ui,sans-serif;cursor:pointer}.sidebar button:hover{background:var(--cream)}.sidebar small{font-size:11px;color:var(--muted);display:block;line-height:1.45}main{min-width:0;max-width:870px}.hero{padding:48px 0 22px}.kicker{font:700 12px system-ui,sans-serif;color:var(--olive);letter-spacing:.13em;text-transform:uppercase;margin:0 0 14px}.hero h1{font-size:clamp(42px,5.6vw,76px);font-weight:400;line-height:1.04;letter-spacing:-.045em;margin:0 0 18px}.deck{font:400 clamp(19px,2.5vw,25px)/1.5 Georgia,serif;color:var(--muted);margin:0 0 20px;max-width:740px}.meta{font:13px/1.6 system-ui,sans-serif;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:18px 0 26px}.meta span+span::before{content:' / ';color:var(--sand);margin-right:12px}.cover{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:12px}article p{margin:0 0 1.15em;max-width:75ch}article h2{font-size:clamp(28px,3.2vw,41px);font-weight:400;line-height:1.2;letter-spacing:-.025em;margin:68px 0 22px;scroll-margin-top:28px;padding-top:23px;border-top:1px solid var(--line)}article h3{font-size:26px;font-weight:400;margin:40px 0 15px;line-height:1.3;scroll-margin-top:30px}blockquote.golden{margin:24px 0 26px;padding:14px 20px;border-left:3px solid var(--olive);background:#f3ecde;border-radius:0 6px 6px 0;max-width:75ch;font-size:18px;line-height:1.6;color:var(--ink)}blockquote.golden .gr-label{display:block;font:700 11.5px/1.3 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--olive);margin-bottom:5px}figure{margin:30px 0 32px;max-width:100%;padding:0}figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:var(--cream)}figcaption{display:flex;gap:10px;font:13px/1.55 system-ui,sans-serif;color:var(--muted);padding:10px 2px 0}figcaption .num{font:600 11px/1.85 system-ui,sans-serif;letter-spacing:.04em;color:var(--olive);flex:none}.eq{font-family:"STIX Two Math","Cambria Math","Latin Modern Math",Georgia,"Times New Roman",serif;font-size:clamp(17px,2.1vw,21px);line-height:1.6;background:#f0e6d4;border:1px solid #e2d5be;border-radius:8px;padding:22px 24px;margin:20px 0 22px;color:#332c24;overflow-x:auto;max-width:100%}.eq .eq-row{text-align:center}.eq .eq-row+.eq-row{margin-top:18px;padding-top:16px;border-top:1px dashed #d9cab1}pre.codeblock{font:400 14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;background:#f0e6d4;border:1px solid #e2d5be;border-radius:8px;padding:16px 20px;margin:20px 0 26px;color:#332c24;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}pre.codeblock code{background:transparent;padding:0;font-size:inherit;white-space:pre}.tablewrap{max-width:100%;overflow-x:auto;margin:25px 0;border:1px solid var(--line);border-radius:8px}table{border-collapse:collapse;width:100%;font:14px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line)}th{background:#eee2cc;font-weight:650}tr:last-child td{border-bottom:0}tr:nth-child(even) td{background:#f5eddf}article ul,article ol{padding-left:24px;max-width:75ch}article li{margin-bottom:9px}article code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82em;padding:2px 5px;background:#f0e5d4;border-radius:4px;overflow-wrap:anywhere}details.deepdive{border:1px solid var(--line);border-radius:8px;background:#f5ecdd;padding:14px 20px;margin:22px 0 28px}details.deepdive summary{cursor:pointer;font:600 15px/1.5 system-ui,sans-serif;color:var(--link)}details.deepdive[open] summary{margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}details.deepdive p:last-child,details.deepdive ul:last-child{margin-bottom:0}footer{font:13px/1.6 system-ui,sans-serif;color:var(--muted);margin-top:44px;padding:24px 0;border-top:1px solid var(--line)}.mobiletoc{display:none}.mobiletools{display:none}.backtop{font:13px system-ui,sans-serif}.reading-progress{height:3px;position:fixed;top:0;left:0;background:var(--olive);width:0;z-index:5;pointer-events:none}::selection{background:#d7e0cb;color:#2e3629}@media(max-width:960px){:root{--sidebar:200px}.layout{gap:30px;padding:0 20px 56px}.sidebar a{font-size:12px}}@media(max-width:680px){.layout{display:block;max-width:810px;padding:0 22px 45px}.sidebar{display:none}.hero{padding-top:32px}.mobiletoc{display:block;border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:4px 0 28px;font:14px/1.5 system-ui,sans-serif;background:#f5ecdd}.mobiletoc summary{cursor:pointer;font-weight:650;color:var(--ink)}.mobiletoc a{display:block;padding:7px 0;text-decoration:none;color:var(--muted)}.mobiletools{display:block;margin:0 0 15px}.mobiletools button{border:1px solid var(--line);background:transparent;color:var(--muted);font:600 12px system-ui,sans-serif;border-radius:5px;padding:8px 11px}body{font-size:18px;line-height:1.7}article h2{margin-top:52px}}@media(max-width:430px){.layout{padding:0 16px 32px}.sitebar{padding:14px 16px}.sitebar span{display:none}.hero h1{font-size:44px}.hero{padding-top:29px}.meta{font-size:12px}article h2{font-size:28px}.deck{font-size:19px}figcaption{font-size:12px}.eq{padding:12px 13px}pre.codeblock{padding:12px 14px;font-size:12.5px}table{font-size:12px}th,td{padding:8px 7px}.cover,figure img{border-radius:7px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media print{.sidebar,.mobiletoc,.mobiletools,.sitebar,.reading-progress{display:none}.layout{display:block;max-width:none;padding:0}body{font-size:11pt;background:white}.hero h1{font-size:35pt}figure{break-inside:avoid}article h2{break-after:avoid}}</style>
+<link rel="canonical" href="https://hemantkumar.pages.dev/writing/vllm-sglang-0-to-1/"><meta property="og:url" content="https://hemantkumar.pages.dev/writing/vllm-sglang-0-to-1/"><meta property="og:image" content="https://hemantkumar.pages.dev/writing/vllm-sglang-0-to-1/assets/00-cover.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@heman10x"><meta name="twitter:title" content="vLLM &amp; SGLang 0 to 1"><meta name="twitter:description" content="How one request moves through vLLM, SGLang, and TensorRT-LLM: virtual memory for GPUs, prefix trees, compiled runtimes, multimodal caches, and real production code."><meta name="twitter:image" content="https://hemantkumar.pages.dev/writing/vllm-sglang-0-to-1/assets/00-cover.png"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161615'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Newsreader,Georgia,serif' font-size='22' fill='%23fafaf8'%3EH%3C/text%3E%3C/svg%3E"><script src="../../sounds.js?v=6" defer></script>
+</head>
+<body>
+<div class="reading-progress" aria-hidden="true"></div>
+<header class="sitebar"><a href="#top">vLLM &amp; SGLang / 0 to 1</a><a href="../../#blogs" style="font-size:11px;letter-spacing:.1em;color:var(--olive);white-space:nowrap">&larr; HEMANT KUMAR</a></header>
+<div class="layout"><nav class="sidebar" aria-label="Table of contents">
+<p class="eyebrow">In this article</p>
+<a href="#section-01">01. Why a plain PyTorch server stalls at 30 users</a><a href="#section-02">02. vLLM and PagedAttention: virtual memory for GPUs</a><a href="#section-03">03. SGLang and RadixAttention: never recompute a shared prefix</a><a href="#section-04">04. TensorRT-LLM: from rigid compiler to native PyTorch speed</a><a href="#section-05">05. Tracing one request through vLLM V1, SGLang, and TensorRT-LLM</a><a href="#section-06">06. Multimodal inputs and real bugs from contributing to vLLM and SGLang</a><a href="#section-07">07. How the stack evolved (2023 to 2026), competitors, and cluster orchestrators</a><a href="#section-08">08. Who uses what in the industry (and system trade-offs)</a><a href="#section-09">09. Five rules to keep and five checks before you deploy</a><a href="#sources-and-further-reading">Sources and further reading</a> <button type="button" data-toggle="" aria-pressed="false">Pause animations</button> <small>Every animated GIF has a crisp static fallback for reduced-motion preferences.</small></nav><main><header class="hero">
+<p class="kicker">Inference engineering &middot; 03</p>
+<h1>vLLM &amp; SGLang 0 to 1</h1>
+<p class="deck">How one request moves through vLLM, SGLang, and TensorRT-LLM: virtual memory for GPUs, prefix trees, compiled runtimes, multimodal caches, and real production code.</p>
+<div class="meta"><span>9 sections</span><span>13 visuals (6 animated)</span><span>30 min read</span></div>
+<img class="cover" src="assets/00-cover.png" width="1600" height="900" alt="vLLM and SGLang 0 to 1 warm cream editorial cover showing paged KV blocks and a radix prefix tree."></header>
+<details class="mobiletoc">
+<summary>Contents</summary>
+<a href="#section-01">01. Why a plain PyTorch server stalls at 30 users</a><a href="#section-02">02. vLLM and PagedAttention: virtual memory for GPUs</a><a href="#section-03">03. SGLang and RadixAttention: never recompute a shared prefix</a><a href="#section-04">04. TensorRT-LLM: from rigid compiler to native PyTorch speed</a><a href="#section-05">05. Tracing one request through vLLM V1, SGLang, and TensorRT-LLM</a><a href="#section-06">06. Multimodal inputs and real bugs from contributing to vLLM and SGLang</a><a href="#section-07">07. How the stack evolved (2023 to 2026), competitors, and cluster orchestrators</a><a href="#section-08">08. Who uses what in the industry (and system trade-offs)</a><a href="#section-09">09. Five rules to keep and five checks before you deploy</a><a href="#sources-and-further-reading">Sources and further reading</a></details>
+<div class="mobiletools"><button type="button" data-toggle="" aria-pressed="false">Pause animations</button></div>
+<article>
+<p>Open almost any AI, ML, or backend systems job posting right now and the same line appears: Production experience with vLLM, SGLang, or TensorRT-LLM.</p>
+<p>You close the job board, open X, and see engineers arguing over PagedAttention, RadixAttention, ZMQ loops, overlap schedulers, and NVFP4 kernels like everyone learned them in college.</p>
+<p>Looking at those names, you might wonder why every company asks for them when loading a model in PyTorch takes five lines of code. The gap is that almost nobody explains what happens to one plain HTTP prompt after it hits port 8000.</p>
+<p>I had the same question right after finishing <a href="https://x.com/heman10x/status/2128630511941874164">LLM Serving 0 to 1</a> (Part 02 of this series). Papers draw clean boxes on whiteboards, whereas real serving engines are multi-process machines where one missing line in a scheduler or a Rust router can leak GPU cache slots or break tenant isolation. Things only clicked for me once I started reading and patching vLLM and SGLang myself.</p>
+<p>Even if you never plan to patch or debug a serving repo or write a CUDA kernel, this stack is important for two practical reasons. Teams hiring backend and ML engineers expect them to run open-weight models cheaply without stalling users, and modern AI products are multi-turn coding assistants and long-running agents that resend thousands of shared system tokens and screenshots on every loop. Picking the wrong engine or missing one caching flag can double your GPU bill overnight.</p>
+<p>By the end of this guide (about a 30-minute read with 13 visuals and animations, no prior serving-engine background assumed), you will be able to:</p>
+<ul>
+<li>Explain why a plain PyTorch server runs out of GPU memory at 30 users, and how PagedAttention (vLLM), RadixAttention (SGLang), and PyExecutor (TensorRT-LLM) fix it.</li>
+<li>Trace one HTTP prompt through startup memory setup, CUDA Graphs, ZeroMQ process walls, prefix caches, and GPU workers, and see how NVIDIA Dynamo and NIM connect above them.</li>
+<li>Spot real production cache bugs and pick the right serving engine using real system-design and scalability trade-offs.</li>
+</ul>
+<p>To keep every layer concrete, let's follow one request hitting a single-GPU coding assistant at 9:00 a.m.:</p>
+<ul>
+<li>Let's say Maya sends a 1,200-token system prompt and tool schema, attaches <code>screenshot.png</code>, and asks: "Why is the checkout button overlapping on mobile?" (Ignore the screenshot for now; we will trace what changes when an image enters the pipeline in Section 06.)</li>
+<li>Five seconds later, Maya sends Turn 2 with the full Turn 1 history plus "Patch the CSS grid rule."</li>
+<li>At the same moment, her teammate Rohan asks a different question using the same 1,200-token system prompt, while an outside customer (Acme Corp) sends that prompt with a private <code>cache_salt</code> tag so its cached memory stays separate.</li>
+</ul>
+<p>If you already know PagedAttention and RadixAttention well, jump straight to the request trace in Section 05, the multimodal encoder cache bug I fixed in vLLM in Section 06, or the 2026 industry and scalability trade-offs in Section 08. Otherwise, start with what happens when Maya hits a plain PyTorch server.</p>
+<h2 id="section-01">01. Why a plain PyTorch server stalls at 30 users</h2>
+<p>Running a model locally in PyTorch for one user is straightforward. You turn Maya's text into token IDs, run the whole prompt through the Transformer once (prefill) to fill a Key-Value (KV) cache, and then loop one token at a time (decode), appending each new token's Key and Value vectors to that cache until the model emits a stop token (<code>&lt;EOS&gt;</code>).</p>
+<p>That same loop stalls once thirty coworkers open the app at once, because of how PyTorch and early serving systems laid out GPU memory.</p>
+<p>Most GPU math kernels expect tensors to sit in one unbroken, contiguous row of VRAM. Early serving engines (including NVIDIA's FasterTransformer and Seoul National University's early Orca) therefore allocated one solid contiguous memory buffer for each incoming request before generating a single word.</p>
+<p>That contiguous layout has a basic problem: nobody knows how long Maya's answer will be before the model writes it. Her reply might stop at 40 tokens, or it might run all the way to the model's 2,048-token cap. To keep Maya's growing KV cache from overlapping a neighbor's buffer halfway through generation, the engine had to reserve space for the worst-case maximum length up front.</p>
+<p>Picture a hotel manager who never knows how many suitcases a guest will buy during their stay, so every guest gets an entire wing of twenty rooms reserved under their name. Even if Maya only uses three rooms, the other seventeen stay reserved and empty until she checks out.</p>
+<p>Woosuk Kwon and colleagues at UC Berkeley profiled that waste in the <a href="https://arxiv.org/abs/2309.06180">vLLM paper</a>, published at <a href="https://sosp2023.mpi-sws.org/">SOSP 2023</a> (the ACM Symposium on Operating Systems Principles, a top computer systems conference), and split it into three buckets:</p>
+<ol>
+<li>Reserved slots sit allocated for future tokens the model has not generated yet, blocking other waiting requests during the whole run.</li>
+<li>Internal fragmentation happens when Maya finishes at 410 tokens after reserving 2,048, leaving 1,638 slots empty for the entire lifetime of her request.</li>
+<li>External fragmentation happens when requests of different maximum lengths arrive and leave under a slab or buddy allocator (an allocator that rounds blocks up to powers of two), leaving scattered gaps between buffers that are too small to fit a waiting request.</li>
+</ol>
+<p>In the vLLM paper's traces, those three leaks wasted 60% to 80% of KV cache memory. Only 20.4% to 38.2% of KV VRAM held live token states in FasterTransformer and Orca. Because memory ran out so early, the server could only batch a small number of users at once, leaving the GPU's math cores idle while requests waited in the queue.</p>
+<figure id="figure-01"><img alt="Contiguous max-length buffers leave 60% to 80% of KV VRAM unused in reserved slots and fragmentation, while fixed-size 16-token blocks keep average waste under 4%." decoding="async" height="640" loading="lazy" src="assets/01-kv-memory-waste.png" width="1200">
+<figcaption><span class="num">FIG. 01</span><span>Contiguous max-length buffers leave 60% to 80% of KV VRAM unused in reserved slots and fragmentation, while fixed-size 16-token blocks keep average waste under 4%.</span></figcaption>
+</figure>
+<p>You might try reclaiming those wasted gaps by moving existing KV tensors together between steps, yet compaction does not save you either. Copying gigabytes of live KV cache on every step uses the same GPU memory bandwidth that decode needs for reading model weights. You need a way to grow Maya's KV cache on demand without requiring contiguous physical memory at all.</p>
+<h2 id="section-02">02. vLLM and PagedAttention: virtual memory for GPUs</h2>
+<p>Operating system engineers faced this same fragmentation problem back in 1962 on the Atlas computer. When your laptop runs forty programs in RAM, the OS does not search for one giant contiguous slice per app. Instead, it splits physical RAM into fixed-size pages (such as 4 KB) and keeps a small lookup table called a page table that translates each app's logical page numbers into scattered physical slots.</p>
+<p>vLLM takes that 1962 OS design and applies it directly to Transformer attention under the name PagedAttention. It splits every request's KV cache into tiny fixed-size blocks and tracks them with a block table, so physical memory never needs to be contiguous.</p>
+<p>Let's walk through Maya's question with small numbers before looking at any formula. Suppose each KV block holds 4 tokens (real vLLM defaults to 16 tokens per block). Maya sends a 7-token snippet: <code>"Why is the button over- lapping ?"</code>.</p>
+<ol>
+<li>On prefill, vLLM does not reserve 2,048 slots. It asks the GPU block pool for 2 free physical blocks, say Block 7 and Block 1, which can sit far apart in VRAM. Its CPU block table records <code>Logical 0 -&gt; Physical 7 (4/4 filled)</code> and <code>Logical 1 -&gt; Physical 1 (3/4 filled)</code>. One slot remains open in Block 1.</li>
+<li>On decode step 1, the model outputs <code>"Check"</code>. Logical Block 1 still has 1 free slot, so vLLM writes <code>"Check"</code> straight into Physical Block 1 with zero new allocation (<code>4/4 filled</code>).</li>
+<li>On decode step 2, the model outputs <code>"CSS"</code>. Logical Block 1 is now full, so vLLM takes one free block from the pool, say Physical Block 3, appends <code>Logical 2 -&gt; Physical 3 (1/4 filled)</code> to the block table, and keeps decoding.</li>
+</ol>
+<p>Under this scheme, the only memory that can ever go unused for Maya's request is the partially filled tail of her single last block. Because all blocks have the same fixed size, external fragmentation drops to zero, and average internal waste on multi-hundred-token conversations falls below 4% (as reported in the original vLLM launch analysis).</p>
+<p>Separating logical blocks from physical blocks also enables a second classic OS technique: Copy-on-Write (the same mechanism Linux uses when a process calls <code>fork()</code>). Suppose Maya asks for two parallel code fixes (<code>A1</code> and <code>A2</code>) from the same prompt. Both sequences point their Logical Block 0 and Logical Block 1 to Physical Blocks 7 and 1, raising each physical block's reference count to <code>2</code>.</p>
+<p>Zero prompt memory gets duplicated. Only when <code>A1</code> generates <code>"Flex"</code> and tries to write into Physical Block 1 does vLLM see <code>ref_count == 2</code>. It allocates one fresh block (Physical Block 5), copies just those 3 existing tokens (<code>"over-"</code>, <code>"lapping"</code>, <code>"?"</code>) from Block 1, drops Block 1's reference count to <code>1</code>, and writes <code>"Flex"</code> into slot 4 of Block 5. When <code>A2</code> writes <code>"Grid"</code> a microsecond later, Block 1's <code>ref_count</code> is already <code>1</code>, so <code>A2</code> writes straight into Block 1 in place.</p>
+<figure id="figure-02"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/02-paged-attention-blocks.png"><img alt="PagedAttention maps contiguous logical token blocks onto scattered physical GPU slots via a block table, and uses reference-counted Copy-on-Write when parallel answers diverge." class="animated" data-still="assets/02-paged-attention-blocks.png" decoding="async" height="640" loading="lazy" src="assets/02-paged-attention-blocks.gif" width="1200"></picture>
+<figcaption><span class="num">FIG. 02</span><span>PagedAttention maps contiguous logical token blocks onto scattered physical GPU slots via a block table, and uses reference-counted Copy-on-Write when parallel answers diverge.</span></figcaption>
+</figure>
+<p>Scattering Maya's KV blocks across VRAM also changes how the GPU computes attention. The PagedAttention kernel reads her block table, jumps to one fixed-size block at a time, scores Maya's current token against each block, and combines the results across every block, instead of reading one long, unbroken array of past keys and values:</p>
+<div class="eq" role="math" aria-label="Block-wise PagedAttention equations">
+<div class="eq-row"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <mrow>
+    <msub><mi>A</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub>
+    <mo>=</mo>
+    <mfrac>
+      <mrow>
+        <mi>exp</mi>
+        <mo>(</mo>
+        <mfrac>
+          <mrow><msubsup><mi>q</mi><mi>i</mi><mo>⊤</mo></msubsup><msub><mi>K</mi><mi>j</mi></msub></mrow>
+          <msqrt><mi>d</mi></msqrt>
+        </mfrac>
+        <mo>)</mo>
+      </mrow>
+      <mrow>
+        <munderover>
+          <mo movablelimits="false">∑</mo>
+          <mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow>
+          <mrow><mo>⌈</mo><mi>i</mi><mo>/</mo><mi>B</mi><mo>⌉</mo></mrow>
+        </munderover>
+        <mrow>
+          <mi>exp</mi>
+          <mo>(</mo>
+          <mfrac>
+            <mrow><msubsup><mi>q</mi><mi>i</mi><mo>⊤</mo></msubsup><msub><mi>K</mi><mi>t</mi></msub></mrow>
+            <msqrt><mi>d</mi></msqrt>
+          </mfrac>
+          <mo>)</mo>
+          <mspace width="0.18em"></mspace>
+          <mn>𝟏</mn>
+        </mrow>
+      </mrow>
+    </mfrac>
+  </mrow>
+</math></div>
+<div class="eq-row"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <mrow>
+    <msub><mi>o</mi><mi>i</mi></msub>
+    <mo>=</mo>
+    <munderover>
+      <mo movablelimits="false">∑</mo>
+      <mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow>
+      <mrow><mo>⌈</mo><mi>i</mi><mo>/</mo><mi>B</mi><mo>⌉</mo></mrow>
+    </munderover>
+    <msub><mi>V</mi><mi>j</mi></msub>
+    <msubsup><mi>A</mi><mrow><mi>i</mi><mi>j</mi></mrow><mo>⊤</mo></msubsup>
+  </mrow>
+</math></div>
+</div>
+<p>If those symbols look dense, they say something simple: take Maya's current token, score it against every past block of <code>B</code> tokens (16 by default), normalize the scores across all blocks so they sum to 1, and take the weighted sum of the saved values. You get the exact same mathematical answer as normal attention; the GPU just reads memory one block at a time instead of from one flat row.</p>
+<details class="deepdive">
+<summary>What each symbol in the formula means</summary>
+<ul>
+<li><code>q<sub>i</sub></code>: the query vector for Maya's current token at position <code>i</code>.</li>
+<li><code>B</code>: the block size in tokens (16 by default), so <code>&lceil;i / B&rceil;</code> is the total number of logical blocks Maya has used so far.</li>
+<li><code>K<sub>j</sub></code> and <code>V<sub>j</sub></code>: the key and value matrices stored inside logical block <code>j</code>, fetched from its physical VRAM address via the block table.</li>
+<li><code>A<sub>ij</sub></code>: the normalized attention weights between token <code>i</code> and the tokens inside block <code>j</code> (the bold <code>1</code> sums scores across the <code>B</code> tokens inside each block <code>t</code>).</li>
+<li><code>o<sub>i</sub></code>: the final attention output vector for token <code>i</code>, summed across all blocks.</li>
+</ul>
+</details>
+<p>Why 16 tokens per block? In <a href="https://arxiv.org/html/2309.06180">Section 7.2 of the vLLM paper</a>, the authors tested block sizes from 8 to 256. Blocks smaller than 16 make block tables larger and under-use GPU memory bandwidth during parallel reads, while blocks larger than 16 waste more empty slots in the final block of short prompts and reduce prefix-sharing granularity. Sixteen sits in the middle of that trade-off.</p>
+<p>Jumping across scattered blocks has a real kernel cost. In the <a href="https://arxiv.org/html/2309.06180">vLLM paper's microbenchmark</a>, PagedAttention's CUDA kernel ran 20% to 26% slower than FasterTransformer's contiguous attention kernel because it follows block-table pointers and handles variable block counts.</p>
+<p>In practice, fitting more users on the GPU easily outweighs that 20% to 26% kernel cost. Attention is only one part of a forward pass, and reclaiming 60% to 80% of wasted VRAM let vLLM fit 2.2x more concurrent requests on OPT-13B (Meta's 13-billion-parameter model) than Orca (Oracle, an idealized baseline that cheats by knowing exact answer lengths in advance) and 4.3x more than Orca (Max, which reserves the worst-case max length up front). Across OPT-13B, OPT-66B, and OPT-175B on ShareGPT (a public dataset of real user ChatGPT conversations), that larger batch capacity gave vLLM 1.7x to 2.7x higher request rates than Orca (Oracle), 2.7x to 8x over Orca (Max), and up to 22x over FasterTransformer. When parallel answers share a prompt, Copy-on-Write saved another 16.2% to 30.5% of KV memory on parallel sampling and 44.3% to 66.3% on beam search (a decoding mode that tracks the top K candidate continuations in parallel).</p>
+<p>Even with paging and Copy-on-Write sharing, fifty concurrent users can still generate long replies until every physical KV block on the GPU fills up. Because an active request needs all of its KV blocks on every decode step, vLLM uses an all-or-nothing eviction rule: it preempts the most recently arrived request as a whole unit, either swapping its blocks out to CPU RAM or dropping them to recompute in one prefill pass once memory frees up.</p>
+<p>That same central block table also scales cleanly when a giant model spans multiple GPUs via tensor parallelism (splitting each layer's attention heads and weight matrices across GPUs). One central block manager tracks the shared block table and broadcasts identical physical block IDs to every GPU worker, instead of running separate memory managers on each card, since each worker holds its own slice of attention heads for the same tokens.</p>
+<details class="deepdive">
+<summary>Show the verified vLLM paper numbers (SOSP 2023: OPT-13B, OPT-66B, OPT-175B, LLaMA-13B)</summary>
+<p>From Kwon et al., SOSP 2023 (<a href="https://arxiv.org/abs/2309.06180">arXiv:2309.06180</a>, Sections 5, 6, and 7):</p>
+<ul>
+<li>Model setups: OPT-13B on 1x A100-40GB (12 GB KV cache, 15.7K slots), OPT-66B on 4x A100-40GB (21 GB KV cache, 9.7K slots), OPT-175B on 8x A100-80GB (264 GB KV cache, 60.1K slots).</li>
+<li>ShareGPT basic sampling (across OPT-13B, OPT-66B, OPT-175B): 1.7x to 2.7x higher request rate than Orca (Oracle), 2.7x to 8x over Orca (Max), up to 22x over FasterTransformer.</li>
+<li>OPT-13B concurrent batch size (Fig. 13a): 2.2x more requests than Orca (Oracle) and 4.3x more than Orca (Max).</li>
+<li>ShareGPT sharing savings: 16.2% to 30.5% KV memory saved in parallel sampling; 44.3% to 66.3% saved in beam search (37.6% to 55.2% on Alpaca, a dataset of shorter single-turn prompts).</li>
+<li>Shared prefix translation (LLaMA-13B on WMT16, a standard machine translation dataset): 1.67x throughput with a 1-shot 80-token prefix, rising to 3.58x with a 5-shot 341-token prefix.</li>
+<li>Attention kernel microbenchmark: 20% to 26% higher attention latency vs FasterTransformer due to block-table lookup and extra branching.</li>
+</ul>
+</details>
+<p>PagedAttention solved GPU memory fragmentation, yet the original 2023 vLLM design still had a major gap. <a href="https://arxiv.org/html/2309.06180">Section 6.5 of the vLLM paper</a> notes in one line how its chatbot benchmark worked: vLLM discarded a conversation's KV cache the instant Turn 1 ended. Five seconds later, when Maya sent Turn 2 and Rohan sent a new prompt with the same 1,200-token system instructions, the GPU had to recompute all those KV vectors from scratch.</p>
+<h2 id="section-03">03. SGLang and RadixAttention: never recompute a shared prefix</h2>
+<p>That wasted recomputation is what drove Lianmin Zheng, Ying Sheng, and colleagues at UC Berkeley and Stanford to build <a href="https://arxiv.org/abs/2312.07104">SGLang</a>, published at <a href="https://neurips.cc/Conferences/2024">NeurIPS 2024</a> (one of the main machine learning research conferences). In multi-turn chat, coding agents, tree-of-thought reasoning, and structured tool loops, 50% to 99% of every incoming prompt had already been processed seconds earlier.</p>
+<p>To keep finished KV caches reusable across unrelated requests, SGLang borrowed a data structure from network routing tables and string search: a radix tree (a compressed prefix trie). Unlike a basic trie that stores one character per node, each edge in a radix tree holds an entire sequence of token IDs mapped to their paged KV tensors in GPU memory. SGLang calls this system RadixAttention.</p>
+<p>RadixAttention keeps finished KV caches alive in that CPU tree, splits edges when prompts diverge, and evicts unreferenced leaves least recently used. Here is how Maya, Rohan, and Acme move through it:</p>
+<ol>
+<li>Maya finishes Turn 1 (<code>1,200</code> system tokens plus <code>200</code> Turn 1 tokens). SGLang does not discard those KV blocks. It leaves them on one edge under <code>ROOT</code> in a CPU radix tree with reference count <code>ref = 0</code>, meaning no active request uses them right now, so they stay cached until VRAM fills up.</li>
+<li>Five seconds later, Maya sends Turn 2. SGLang walks down from <code>ROOT</code>, matches all 1,400 cached tokens on the spot, sets <code>ref</code> to <code>1</code> so nobody can evict them mid-flight, and runs prefill only on her 180 new tokens. Once Turn 2 finishes, SGLang appends its new tokens as a child leaf and sets <code>ref</code> back to <code>0</code>.</li>
+<li>Moments later, Rohan sends a brand-new question starting with the same 1,200-token system prompt. SGLang walks 1,200 tokens down Maya's edge, sees Rohan diverge at token 1,201, and splits that edge in place into a shared parent (<code>SYS PROMPT</code>, 1,200 tokens) with two branches (<code>Maya Q1+A1</code> and <code>Rohan Q1</code>). Both callers share the system prompt's physical KV slots without copying a single byte on the GPU.</li>
+<li>While Rohan is still decoding (<code>ref = 1</code>), Acme Corp arrives with a private <code>cache_salt</code> tag right as the GPU KV pool reaches 100% capacity. Because Acme carries a different namespace key, it cannot share Maya's branch, so SGLang must free space. It picks the oldest unreferenced leaf (<code>ref == 0</code>), which is Maya's finished Turn 2 leaf, and evicts it. Rohan's active branch stays pinned, and evicting leaves first keeps the shared <code>SYS PROMPT</code> parent alive as long as any branch underneath it remains cached.</li>
+</ol>
+<figure id="figure-03"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/03-radix-tree-reuse.png"><img alt="RadixAttention retains finished KV caches in a CPU prefix tree, splits edges on demand for shared prefixes, respects cache_salt boundaries, and evicts unreferenced leaves first." class="animated" data-still="assets/03-radix-tree-reuse.png" decoding="async" height="640" loading="lazy" src="assets/03-radix-tree-reuse.gif" width="1200"></picture>
+<figcaption><span class="num">FIG. 03</span><span>RadixAttention retains finished KV caches in a CPU prefix tree, splits edges on demand for shared prefixes, respects cache_salt boundaries, and evicts unreferenced leaves first.</span></figcaption>
+</figure>
+<p>Keeping that tree on CPU adds almost zero cost when prompts share nothing. On 100 unrelated ShareGPT chat requests taking 74.3 seconds total, the <a href="https://arxiv.org/html/2312.07104">SGLang paper</a> measured tree management at 0.2 seconds, under 0.3% overhead. That is why SGLang runs RadixAttention on by default.</p>
+<p>That prefix tree also explains the "Lang" in SGLang. Its frontend language lets applications write branching LLM programs with primitives like <code>fork()</code>: before launching parallel branches, the frontend sends the shared prefix ahead of time (a Frontend Hint in <a href="https://arxiv.org/html/2312.07104">Sections 2 and 3 of the SGLang paper</a>) so RadixAttention inserts and caches the prefix once instead of letting parallel workers compute it twice.</p>
+<p>You might wonder whether vLLM still discards finished KV caches the way it did in 2023. It does not. Modern vLLM V1 (the 2025 rewrite of vLLM's core engine that replaced its older V0 architecture) ships Automatic Prefix Caching (APC) on by default, using a simpler flat hash map keyed by <code>(parent_block_hash, current_16_token_block)</code>. Hash lookups take constant O(1) time with minimal CPU work, yet they only match on full 16-token block boundaries. If two prompts share 41 tokens, vLLM reuses the first 32 tokens (two full blocks) and recomputes the remaining 9, whereas a 1-token radix tree splits cleanly at token 41. Newer SGLang setups often set <code>page_size &gt; 1</code> so the KV cache aligns with FlashAttention or FlashInfer (high-speed GPU attention kernel libraries), which rounds prefix hits to multiples of <code>page_size</code> and narrows that granularity gap.</p>
+<p>Prefix caching alone is not enough if waiting requests run in the wrong order or stall on fixed JSON syntax. To handle those cases, SGLang added two more mechanisms to its runtime:</p>
+<ol>
+<li>Cache-aware scheduling (Longest Prefix Match): when twenty requests wait in the queue, running them strictly in arrival order switches back and forth between unrelated prefixes and evicts warm entries before later requests can reuse them. Instead, SGLang sorts waiting requests by longest matched prefix first. <a href="https://arxiv.org/html/2312.07104">Theorem 3.1 of the SGLang paper</a> proves this ordering matches an optimal Depth-First Search walk in offline batches whenever the cache fits the longest request, and in <a href="https://arxiv.org/html/2312.07104">the paper's online benchmarks</a> it reached 96% of the theoretical maximum hit rate on average. The same section notes the trade-off: greedy longest-prefix ordering can delay a cold prompt that shares nothing with the current queue, so production deployments pair it with aging or fairness bounds (a problem covered in <a href="https://x.com/heman10x/status/2128630511941874164">Part 02</a>).</li>
+<li>Jump-forward decoding (Compressed Finite State Machines): suppose an agent tells the model to reply only in JSON matching <code>{"fix": "..."}</code>. Before the model writes a single word of the actual fix, the opening characters <code>{"fix": "</code> are already fixed by the JSON schema. Normal constrained decoding turns that schema into a rule graph (a finite state machine) that checks which tokens are legal at each position and blocks every illegal token before sampling. Even when only one token is legal, normal decoding still runs five separate GPU forward passes just to output <code>{</code>, <code>"</code>, <code>fix</code>, <code>"</code>, and <code>:</code>. SGLang compresses any stretch of the rule graph where only one choice is legal into a single jump and appends the whole constant string <code>{"fix": "</code> in one step instead of five. In the <a href="https://arxiv.org/html/2312.07104">SGLang paper's JSON benchmark</a>, skipping those forced steps increased throughput by 1.6x, and caching the compiled rule graph across requests avoided a 2.4x slowdown from rebuilding it every time.</li>
+</ol>
+<figure id="figure-04"><img alt="Left: vLLM V1 block-hash prefix caching vs SGLang radix-tree edge splitting. Right: SGLang's compressed FSM processes deterministic JSON syntax in one step instead of five." decoding="async" height="640" loading="lazy" src="assets/04-hash-vs-radix-and-fsm.png" width="1200">
+<figcaption><span class="num">FIG. 04</span><span>Left: vLLM V1 block-hash prefix caching vs SGLang radix-tree edge splitting. Right: SGLang's compressed FSM processes deterministic JSON syntax in one step instead of five.</span></figcaption>
+</figure>
+<p>Together, those three changes gave SGLang up to 6.4x higher throughput and 3.7x lower latency in its <a href="https://arxiv.org/abs/2312.07104">NeurIPS 2024 benchmarks</a> (covering models including Llama-2-7B, Llama-2-70B, Mixtral-8x7B, and LLaVA) than vLLM v0.2.5 (measured before vLLM added V1 default prefix caching), Guidance, and LMQL (two earlier libraries for structured LLM generation). In a full month of live traffic on <a href="https://lmarena.ai/">LMSYS Chatbot Arena</a> (a public platform where users chat with and rate open models), Vicuna-33B reached a 74.1% RadixAttention cache hit rate (cutting first-token latency by 1.7x) and the multimodal vision model LLaVA-NeXT-34B reached 52.4%.</p>
+<p>Once RadixAttention reduced GPU prefill times to a few milliseconds, a different bottleneck appeared at the top of CPU profiles: Python itself.</p>
+<h3 id="hiding-cpu-overhead-with-an-overlap-scheduler">Hiding CPU overhead with an overlap scheduler</h3>
+<p>An H100 or B200 finishes a small decode step in 5 to 15 milliseconds. In a standard synchronous loop, the CPU launches Batch 1 on the GPU, sits waiting until the GPU finishes and returns the new tokens, and only then spends 3 to 5 milliseconds in Python updating queues, walking the radix tree, and preparing input tensors for Batch 2. During those 3 to 5 milliseconds of Python work, the GPU sits completely idle, wasting up to a third of a $30,000 chip's time.</p>
+<p>SGLang v0.4 avoids that stall with its zero-overhead overlap scheduler (<code>event_loop_overlap</code>), which prepares Batch N+1 on the CPU while the GPU executes Batch N. While the GPU runs Batch 1, the CPU runs one batch ahead: it schedules Batch 2, checks the radix tree, and queues the next CUDA kernels onto the GPU stream, processing Batch 1's sampled output tokens asynchronously afterward.</p>
+<figure id="figure-05"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/05-overlap-scheduler.png"><img alt="A synchronous loop leaves the GPU idle on every step while Python schedules; running CPU scheduling one batch ahead removes that gap." class="animated" data-still="assets/05-overlap-scheduler.png" decoding="async" height="640" loading="lazy" src="assets/05-overlap-scheduler.gif" width="1200"></picture>
+<figcaption><span class="num">FIG. 05</span><span>A synchronous loop leaves the GPU idle on every step while Python schedules; running CPU scheduling one batch ahead removes that gap.</span></figcaption>
+</figure>
+<p>Running CPU scheduling one batch ahead increased throughput by roughly 1.1x in <a href="https://lmsys.org/blog/2024-12-04-sglang-v0-4/">SGLang v0.4 benchmarks</a>, with bigger gains on smaller models and wide tensor parallelism where individual GPU steps finish fastest. vLLM V1 adopted asynchronous multi-step and overlapped batch execution for the same reason.</p>
+<p>To summarize, SGLang keeps the GPU busy instead of repeating or waiting on work in four ways:</p>
+<ul>
+<li>It keeps finished KV caches in a CPU prefix tree so shared prompts are reused instead of recomputed.</li>
+<li>It runs waiting requests with the longest cached prefix match first.</li>
+<li>It skips fixed JSON punctuation in one step instead of running the GPU token by token.</li>
+<li>It prepares the next batch in Python on the CPU while the GPU is still running the current batch.</li>
+</ul>
+<p>Both vLLM and SGLang still orchestrate models from Python around general-purpose PyTorch and CUDA kernels. NVIDIA took a different path by writing the stack itself from compiler to kernel.</p>
+<h2 id="section-04">04. TensorRT-LLM: from rigid compiler to native PyTorch speed</h2>
+<p>While UC Berkeley researchers built vLLM around OS paging and SGLang around prefix trees, NVIDIA approached serving from compiler engineering and hardware-specific CUDA tuning.</p>
+<p>In its first generation (2023 to 2024), TensorRT-LLM worked as an ahead-of-time C++ compiler. You took a Hugging Face checkpoint, mapped its layers into TensorRT's graph builder, and ran <code>trtllm-build</code>. The compiler fused layer normalization and matrix multiplies into single CUDA kernels, auto-tuned them for your specific GPU, and wrote out one frozen binary file (<code>.engine</code>).</p>
+<p>Once compiled, that binary ran fast inside NVIDIA's Triton Inference Server or TensorRT-LLM's C++ Executor on unique-prompt workloads. Every team that operated it also ran into the same operational limit: building an engine took 15 to 30 minutes per configuration, and each <code>.engine</code> file was fixed to one GPU architecture, one tensor-parallel size, one precision, and rigid max sequence-length bounds. Supporting a new open-weight model released mid-week often required writing custom C++ plugins and rebuilding binaries from scratch.</p>
+<p>To remove that rebuild cycle, NVIDIA changed direction between 2025 and 2026 (TensorRT-LLM 1.0 through 1.3). It kept its hand-tuned CUDA kernels, CUDA Graphs (recording a fixed sequence of GPU kernel launches so the CPU replays them in one call), and low-precision silicon support, and replaced the static build step as the default path, removing legacy <code>trtllm-build</code> in version 1.3 in favor of a native PyTorch backend (<code>tensorrt_llm._torch</code>) driven by <code>PyExecutor</code>.</p>
+<p>Today you launch <code>trtllm-serve</code> directly against a Hugging Face checkpoint, much like <code>vllm serve</code> or <code>sglang.launch_server</code>. Underneath, <code>PyExecutor</code> spawns one worker per GPU rank and runs a continuous in-flight batching loop with five familiar components: a request queue, a Scheduler, a paged <code>KVCacheManager</code> (which now supports radix-tree block reuse and priority-based eviction), a <code>ModelEngine</code> that dispatches PyTorch modules straight to NVIDIA's fused CUDA kernels and CUDA Graphs, and a Sampler.</p>
+<figure id="figure-06"><img alt="TensorRT-LLM 1.x replaced the slow ahead-of-time trtllm-build binary pipeline with PyExecutor, keeping NVIDIA's fused CUDA, NVFP4, and EAGLE-3 kernels behind native PyTorch." decoding="async" height="640" loading="lazy" src="assets/06-trtllm-aot-vs-pyexecutor.png" width="1200">
+<figcaption><span class="num">FIG. 06</span><span>TensorRT-LLM 1.x replaced the slow ahead-of-time trtllm-build binary pipeline with PyExecutor, keeping NVIDIA's fused CUDA, NVFP4, and EAGLE-3 kernels behind native PyTorch.</span></figcaption>
+</figure>
+<p>Even with that familiar PyTorch loop, two hardware-coupled capabilities explain why large NVIDIA-only deployments still choose TensorRT-LLM:</p>
+<ol>
+<li>Native Blackwell NVFP4 quantization: NVIDIA Blackwell GPUs (B200, GB200, GB300) support a native 4-bit floating-point format (E2M1: 1 sign bit, 2 exponent bits, 1 mantissa bit, paired with two-level block scaling for ~4.5 effective bits per weight). NVFP4 reduces a 70B parameter model from ~140 GB in FP16 (or ~70 GB in FP8) down to ~40 GB, leaving far more high-bandwidth GPU memory (HBM) for KV caches while doubling peak dense compute throughput over FP8.</li>
+<li>Tightly integrated EAGLE-3 speculative decoding: speculative decoding speeds up generation by guessing several future tokens cheaply and verifying them together in one batch. EAGLE-3 attaches a tiny draft head that predicts future feature vectors inside one CUDA Graph loop, instead of maintaining a separate standalone draft model, cutting low-batch decode latency by 2x to 3x in <a href="https://github.com/NVIDIA/TensorRT-LLM">NVIDIA's published evaluations</a>.</li>
+</ol>
+<p>That tight hardware coupling has a trade-off: TensorRT-LLM runs only on NVIDIA GPUs, and its model catalog has fewer day-zero models than vLLM's 500+ supported architectures. Any organization mixing AMD MI300X, Google TPUs, or AWS Trainium cannot run TensorRT-LLM across its fleet.</p>
+<p>Since most teams read, debug, and patch vLLM and SGLang directly, the next section puts all three engines onto one blueprint, explains what happens at server startup, and traces Maya's HTTP request from port 8000 to the GPU and back.</p>
+<h2 id="section-05">05. Tracing one request through vLLM V1, SGLang, and TensorRT-LLM</h2>
+<p>Real serving repos contain hundreds of thousands of lines across dozens of model files and GPU kernels. One habit keeps you oriented: ignore the model definitions and raw CUDA files at first, and see all three engines as different implementations of the same 5-layer blueprint:</p>
+<ol>
+<li>Frontend and tokenizer: accepts HTTP JSON, applies chat templates, turns text into token IDs, and streams text back outside the GPU loop.</li>
+<li>Continuous batch scheduler: on every GPU step, picks which new prompt chunks and active user replies run together so the GPU stays busy without stalling anyone.</li>
+<li>KV cache manager: allocates fixed-size physical VRAM pages and reuses matching prefixes via block hashes or a radix tree.</li>
+<li>Model runner and GPU runtime: runs the Transformer forward pass on the GPU using pre-recorded CUDA Graphs, fused attention, and quantized kernels.</li>
+<li>Cluster router (optional): sits above multiple engine replicas (<code>sgl-router</code>, <code>llm-d</code>, or NVIDIA Dynamo) to route requests toward warm KV prefixes.</li>
+</ol>
+<p>Before going further, three GPU terms in layer 4 appear everywhere in serving docs and are much simpler than they sound:</p>
+<ul>
+<li>Fused attention (like FlashAttention): combines all attention steps into one pass inside the GPU's fast on-chip scratchpad memory (SRAM). Standard attention writes a huge grid of intermediate scores out to slow GPU main memory, reads it back for softmax, and writes it out again; whereas a fused attention kernel does all of that on chip, cutting slow memory traffic.</li>
+<li>Quantized kernels: run GPU math directly on compact 8-bit or 4-bit weights (such as FP8 or NVFP4), cutting memory size and bandwidth traffic. Standard kernels store weights as 16-bit numbers and expand them before multiplying; whereas quantized kernels compute straight on the smaller numbers.</li>
+<li>CUDA Graphs: record the full sequence of GPU commands once at startup like a macro, so the CPU replays the whole list with one call. In normal PyTorch, the CPU sends hundreds of tiny GPU commands one by one on every generated token; whereas a CUDA Graph submits the whole sequence at once.</li>
+</ul>
+<h3 id="before-maya-s-request-arrives-startup-profiling-and-cuda-graphs">Before Maya's request arrives: startup memory setup and CUDA Graphs</h3>
+<p>Before port 8000 accepts Maya's first message, all three engines run two startup steps so latency stays steady under load.</p>
+<p><strong>1. Size the KV cache pool.</strong> Each engine loads the model weights onto the GPU and sets aside a fixed pool of VRAM for KV blocks. All three engines expose this budget under different flags, and TensorRT-LLM calculates its percentage differently from vLLM and SGLang. Suppose you have an 80 GB GPU and your model weights take 40 GB (leaving 40 GB free):</p>
+<ul>
+<li>vLLM (<code>--gpu-memory-utilization</code>, default <code>0.9</code>): caps usage across the <em>entire</em> GPU (90% of 80 GB = 72 GB total). At startup, vLLM runs a dummy forward pass (<code>profile_run</code>) to measure peak temporary activation memory, subtracts the 40 GB of weights and peak activations from that 72 GB cap, and turns everything left into PagedAttention KV blocks.</li>
+<li>SGLang (<code>--mem-fraction-static</code>, default roughly <code>0.8</code> to <code>0.9</code>): budgets a fraction of the <em>entire</em> GPU (for example, 85% of 80 GB = 68 GB) for model weights plus the static RadixAttention KV pool combined, leaving the remaining 15% (12 GB) for activations and runtime scratch space.</li>
+<li>TensorRT-LLM (<code>--kv_cache_free_gpu_memory_fraction</code>, default <code>0.9</code>): loads the 40 GB of weights first, looks only at the remaining 40 GB of <em>free</em> VRAM, and assigns 90% of that free space (36 GB) to the KV cache.</li>
+</ul>
+<p><strong>2. Record CUDA Graphs at startup.</strong> During decode, a fast GPU finishes a single layer in microseconds. In normal PyTorch ("eager mode"), the CPU sends hundreds of separate kernel commands to the GPU for every single generated token, like a drive-thru cashier shouting one instruction at a time into a fast kitchen. The kitchen finishes each item before the cashier finishes the next sentence.</p>
+<p>Each engine removes that bottleneck by running the model once in "record mode" at startup and saving the command list as a reusable CUDA Graph (like handing the kitchen one printed checklist and saying "run the usual"). The catch is that CUDA Graphs require fixed input shapes, whereas attention changes shape as prompt lengths vary. Each engine handles that conflict in its own way:</p>
+<ul>
+<li>vLLM uses piecewise CUDA Graphs via <code>torch.compile</code>: it records the fixed-shape layers (matrix multiplies and norms) into fast CUDA Graphs, steps out to normal eager execution just for the variable-length attention layer, and re-enters the next recorded graph right after.</li>
+<li>SGLang defaults to Breakable CUDA Graphs for prefill: it inserts explicit graph breaks directly in Python around operations that cannot be recorded, avoiding slow ahead-of-time compiler passes that can add minutes to startup. It pairs those breaks with FlashInfer (a fast GPU attention kernel library) and FlashInfer's sync-free <code>plan()</code>, which prepares attention metadata on the CPU ahead of time so the GPU never pauses to wait on the CPU.</li>
+<li>TensorRT-LLM's <code>PyExecutor</code> pre-records decode graphs for a list of fixed batch sizes (configured via <code>cuda_graph_config</code> with <code>batch_sizes</code> and <code>enable_padding</code>, which pads a live batch of 5 requests up to a pre-recorded size-8 graph), paired with <code>torch.compile</code> piecewise graphs for context processing.</li>
+</ul>
+<p>Once weights are loaded, the KV pool is divided into pages, and CUDA Graphs are ready, the server opens port 8000.</p>
+<p>Before tracing Maya's request, notice one structural rule shared by vLLM V1 and SGLang: both move HTTP parsing, tokenization, and text streaming into separate OS processes connected by ZeroMQ (ZMQ), completely outside the GPU scheduler loop. ZeroMQ is a lightweight, high-speed messaging library that lets separate OS processes pass data directly over local memory sockets without a central server. That multi-process split stops web traffic from contending on Python's Global Interpreter Lock (GIL) with the scheduler and GPU workers.</p>
+<p>If that sounded dense, it just means this: inside a single Python process, Python only lets one thread run Python code at a time (that lock is called the GIL). If you parse 500 incoming web requests and run the GPU scheduler inside the same Python process, handling HTTP traffic slows down the GPU. Running the web server in one OS process and the GPU scheduler in another, connected by a fast local ZeroMQ pipe, gives each side its own Python runtime so web traffic cannot stall the GPU.</p>
+<figure id="figure-07"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/07a-cuda-graphs-and-zmq-wall.png"><img alt="Side-by-side animation showing how piecewise CUDA Graphs remove per-layer CPU launch gaps and how a ZeroMQ process boundary prevents HTTP traffic from locking Python's GIL against the GPU scheduler." class="animated" data-still="assets/07a-cuda-graphs-and-zmq-wall.png" decoding="async" height="640" loading="lazy" src="assets/07a-cuda-graphs-and-zmq-wall.gif" width="1200"></picture>
+<figcaption><span class="num">FIG. 07</span><span>Left: piecewise CUDA Graphs replay fixed layers in one call while leaving a clean break for variable-length attention. Right: splitting HTTP and the scheduler across a ZeroMQ process boundary keeps web spikes off the GPU's Python GIL.</span></figcaption>
+</figure>
+<p>With startup and process isolation clear, follow Maya's <code>POST /v1/chat/completions</code> request across all six hops:</p>
+<figure id="figure-08"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/07-request-trace-vllm-sglang.png"><img alt="Synchronized six-hop trace of Maya's request through vLLM V1 (top) and SGLang (bottom) across the ZMQ process boundary." class="animated" data-still="assets/07-request-trace-vllm-sglang.png" decoding="async" height="640" loading="lazy" src="assets/07-request-trace-vllm-sglang.gif" width="1200"></picture>
+<figcaption><span class="num">FIG. 08</span><span>Synchronized six-hop trace of Maya's request through vLLM V1 (top) and SGLang (bottom) across the ZMQ process boundary.</span></figcaption>
+</figure>
+<h3 id="hop-1-and-hop-2-http-ingress-and-cpu-tokenization">Hop 1 and Hop 2: Web request in, token IDs out</h3>
+<p>First, the web frontend accepts Maya's JSON and turns her text into integer token IDs outside the GPU loop:</p>
+<ul>
+<li>In vLLM V1, the FastAPI web server validates the JSON, applies the chat template, tokenizes Maya's text, and preprocesses any images inside the frontend process. For extreme HTTP concurrency where Python's web layer becomes the CPU limit, vLLM also ships an optional Rust frontend (<code>vllm-rs</code>, enabled via <code>VLLM_USE_RUST_FRONTEND=1</code>) that handles HTTP and tokenization in Rust while talking to the exact same Python GPU engine.</li>
+<li>In SGLang, multi-replica clusters place an optional Rust gateway (<code>sgl-router</code>) in front of the Python workers. That gateway keeps an approximate map of which GPU replica holds which cached prefixes, routing Maya's Turn 2 straight to her warm worker (we inspect a real multi-tenant bug in that gateway in Section 06). Inside the chosen worker, the HTTP server hands the prompt to <code>TokenizerManager</code> to produce token IDs.</li>
+</ul>
+<h3 id="hop-3-crossing-the-process-wall-over-zmq">Hop 3: Crossing the process wall over ZeroMQ</h3>
+<p>Once Maya's text is tokenized, neither engine lets the web server share memory with the scheduling loop:</p>
+<ul>
+<li>vLLM's frontend (<code>AsyncLLM</code>) serializes her token IDs and sampling settings and sends them across a local ZeroMQ socket to the isolated <code>EngineCore</code> process.</li>
+<li>SGLang's <code>TokenizerManager</code> sends its tokenized request across a local ZeroMQ socket to the separate <code>Scheduler</code> process. Even if 500 JSON payloads arrive in one millisecond, they wait in the web frontend without interrupting the scheduler.</li>
+</ul>
+<h3 id="hop-4-and-hop-5-scheduling-and-prefix-cache-lookup">Hop 4 and Hop 5: Scheduling the batch and checking the prefix cache</h3>
+<p>Inside the scheduler process, each engine chooses which requests run next and skips any prompt prefix already cached in VRAM:</p>
+<ul>
+<li>In vLLM V1, <code>EngineCore</code> runs chunked prefill by default: every step schedules active requests already generating tokens first, then pulls waiting requests like Maya's into the remaining token budget (<code>max_num_batched_tokens</code>). The KV cache manager hashes Maya's 16-token blocks against its prefix cache and allocates new GPU slots only for the uncached tail.</li>
+<li>In SGLang, the overlap scheduler reads new ZeroMQ requests, selects the next batch, and walks its CPU radix tree (<code>RadixCache</code>) to reuse any matching prefix. Every lookup checks both the token IDs and an optional tenant tag (such as <code>cache_salt</code> or a LoRA adapter ID, a small fine-tuned weight patch swapped per customer) so two tenants with identical system prompts stay isolated. Right after dispatching the batch to the GPU, the scheduler loops immediately to prepare the next batch while the GPU is still computing.</li>
+</ul>
+<h3 id="hop-6-gpu-forward-pass-sampling-and-streaming-text-back">Hop 6: GPU forward pass, sampling, and streaming text back</h3>
+<p>Finally, the GPU computes one forward pass, picks the next token ID, and streams readable text back to Maya:</p>
+<ul>
+<li>Both engines send the batch plan (token IDs, block tables, and memory slots) to the GPU worker, which replays its captured CUDA Graphs and fused attention kernels and samples the next token ID.</li>
+<li>On the return trip, vLLM sends each sampled token ID back over ZeroMQ to <code>AsyncLLM</code>, which converts the ID to text and streams it over Server-Sent Events (SSE). SGLang adds one dedicated background process (<code>DetokenizerManager</code>) between the scheduler and the web server. Because multi-byte UTF-8 characters (such as emojis or non-English scripts) can span several tokens, isolating incremental text assembly keeps CPU string work from slowing down either the GPU scheduler or the HTTP server.</li>
+<li>TensorRT-LLM's PyTorch backend follows the same six stages inside <code>PyExecutor</code>: <code>trtllm-serve</code> receives and tokenizes Maya's JSON into <code>PyExecutor</code>'s queue, <code>CapacityScheduler</code> admits requests (using <code>GUARANTEED_NO_EVICT</code> by default so active answers are never paused mid-stream), <code>KVCacheManager</code> checks its paged radix-style cache, <code>PyTorchModelEngine</code> runs NVIDIA's captured CUDA Graphs and NVFP4 kernels, and the sampler picks the next token (with optional EAGLE-3 drafting) before streaming text back.</li>
+</ul>
+<details class="deepdive">
+<summary>Where to read each hop in the vLLM and SGLang source code (optional)</summary>
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>Hop</th>
+<th>vLLM V1</th>
+<th>SGLang</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. HTTP ingress</td>
+<td><code>vllm/entrypoints/openai/chat_completion/serving.py:279</code> (<code>create_chat_completion</code>); Rust frontend under <code>rust/</code></td>
+<td><code>sgl-router/src/protocol/anthropic/request.rs:24</code> (Rust gateway); <code>python/sglang/srt/entrypoints/http_server.py:1917</code></td>
+</tr>
+<tr>
+<td>2. Tokenization</td>
+<td><code>serving.py:317</code> (<code>render_chat_request</code>) &rarr; <code>serving.py:400</code> &rarr; <code>vllm/v1/engine/async_llm.py:429,515,758</code></td>
+<td><code>python/sglang/srt/managers/tokenizer_manager.py:1189</code> (<code>generate_request</code>) &rarr; <code>:1438</code> (<code>_tokenize_one_request</code>)</td>
+</tr>
+<tr>
+<td>3. ZMQ wall</td>
+<td><code>vllm/v1/engine/core.py:134,563</code> (<code>EngineCore.add_request</code>)</td>
+<td><code>tokenizer_manager.py:900</code> (<code>send_to_scheduler</code>)</td>
+</tr>
+<tr>
+<td>4. Scheduler</td>
+<td><code>core.py:712,722,774</code> &rarr; <code>vllm/v1/core/sched/scheduler.py:744</code> (<code>schedule</code>)</td>
+<td><code>python/sglang/srt/managers/scheduler.py:2459</code> (<code>event_loop_overlap</code>) &rarr; <code>:4872,5047</code></td>
+</tr>
+<tr>
+<td>5. Prefix cache</td>
+<td><code>scheduler.py:719,1210,1563</code> &rarr; <code>vllm/v1/core/kv_cache_manager.py:315,428</code></td>
+<td><code>python/sglang/srt/mem_cache/radix_cache.py:450</code> (<code>match_prefix</code>, <code>extra_key</code> at <code>:453-462</code>)</td>
+</tr>
+<tr>
+<td>6. GPU &amp; stream</td>
+<td><code>vllm/v1/worker/gpu_worker.py:1498</code> &rarr; <code>gpu/model_runner.py:1867,2288</code> &rarr; <code>scheduler.py:2535</code></td>
+<td><code>scheduler.py:2507,6039</code> (<code>run_batch</code>) &rarr; <code>python/sglang/srt/managers/detokenizer_manager.py:80,164</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
+<h3 id="how-vllm-sglang-tensorrt-llm-dynamo-and-nim-connect">Putting the full stack together: vLLM, SGLang, TensorRT-LLM, Dynamo, and NIM</h3>
+<p>Before looking at real bugs, it helps to step back and see how all five names from job postings fit together. People often assume vLLM, SGLang, TensorRT-LLM, NVIDIA Dynamo, and NVIDIA NIM are five competing tools. In reality, three of them are the GPU inference engines you just traced, one routes traffic across many servers, and one packages an engine into an enterprise container.</p>
+<p>Start with the three single-node engines that run the model on GPUs:</p>
+<ul>
+<li>vLLM is the general-purpose default. Its signature idea is PagedAttention, which cuts KV cache waste below 4% so one GPU fits 2.2x to 4.3x more concurrent users and handles 1.7x to 2.7x higher request rates than Orca (and up to 22x over FasterTransformer in its paper benchmarks). Its biggest practical advantage is breadth: it supports 500+ model architectures and runs on NVIDIA, AMD, Google TPU, and AWS Trainium. Choose vLLM when you serve mixed traffic, swap models often, or need multi-vendor hardware support.</li>
+<li>SGLang is built for repeated prompts and agent loops. Its signature idea is RadixAttention, which keeps finished KV caches alive in a CPU prefix tree (reaching a 74.1% live cache hit rate on Chatbot Arena and up to 6.4x higher throughput than early vLLM on prefix-heavy workloads), paired with an overlap CPU scheduler and jump-forward JSON decoding (1.6x faster JSON output). Choose SGLang when prompts share long system instructions or conversation histories, such as coding assistants, RAG pipelines, structured tool loops, and large MoE models like DeepSeek-V3 or R1.</li>
+<li>TensorRT-LLM is built specifically for NVIDIA GPUs. It now runs behind a native PyTorch loop (<code>PyExecutor</code>) without the old 30-minute compile step, while keeping NVIDIA's hand-tuned CUDA kernels, Blackwell NVFP4 compression (shrinking a 70B model from ~140 GB in FP16 to ~40 GB), and built-in EAGLE-3 speculative decoding (2x to 3x faster low-batch generation). Choose TensorRT-LLM when you run a large NVIDIA-only fleet with a stable set of models and care most about peak single-stream speed or raw Hopper/Blackwell throughput.</li>
+</ul>
+<p>Once a single server hits its limit, two NVIDIA layers sit above or around those three engines:</p>
+<ul>
+<li>NVIDIA Dynamo sits one layer above the engines for multi-node clusters (alongside <code>llm-d</code> and <code>sgl-router</code>). It does not replace vLLM, SGLang, or TensorRT-LLM; it plugs into any of them to route prompts to whichever server already holds the warm prefix and splits prompt reading (prefill) and word generation (decode) onto separate GPU pools.</li>
+<li>NVIDIA NIM wraps around the stack as an optional enterprise container. It is not a separate attention algorithm or competing runtime; it bundles an underlying engine (vLLM, SGLang, or TensorRT-LLM) with a hardened OpenAI API proxy, health checks, auto-tuned GPU profiles, and enterprise support.</li>
+</ul>
+<figure id="figure-09"><img alt="Layered map showing how NVIDIA NIM wraps containers, NVIDIA Dynamo coordinates multi-node clusters, and vLLM, SGLang, and TensorRT-LLM execute on GPUs." decoding="async" height="640" loading="lazy" src="assets/07b-full-stack-how-they-connect.png" width="1200">
+<figcaption><span class="num">FIG. 09</span><span>How all five pieces connect: NIM packages enterprise containers, Dynamo routes across multi-node clusters, and vLLM, SGLang, and TensorRT-LLM run the model on GPUs.</span></figcaption>
+</figure>
+<p>That full stack stays clean as long as Maya sends plain text on a single cache tier. Now put <code>screenshot.png</code> back into Maya's message and look at four real control-plane bugs I found and fixed across vLLM and SGLang.</p>
+<h2 id="section-06">06. Multimodal inputs and real bugs from contributing to vLLM and SGLang</h2>
+<p>When Maya attaches <code>screenshot.png</code>, a Vision-Language Model (like Qwen2.5-VL or LLaVA) cannot pass raw image bytes straight into the language model. It runs two extra steps before reading her text:</p>
+<ol>
+<li>Image preparation on the CPU: vLLM decodes the image (placing transparent PNGs on a white background by default), resizes or tiles it into patches, and inserts placeholder image tokens into Maya's prompt.</li>
+<li>Vision encoding on the GPU: a Vision Transformer (ViT) turns those pixel patches into dense numeric vectors (for example, 576 embeddings for one screenshot), which get merged into Maya's prompt before text prefill runs.</li>
+</ol>
+<p>Running that vision encoder takes noticeable GPU time, and in multi-turn chat Maya resends <code>screenshot.png</code> on Turn 2, Turn 3, and Turn 4. Re-encoding identical pixels on every turn wastes GPU compute just like recomputing a system prompt's KV cache.</p>
+<p>To avoid repeating vision work, vLLM keeps a second cache beside its KV cache: the encoder cache. It hashes each image's contents so identical images reuse their saved vision embeddings on Turn 2. Callers can also pass their own stable image IDs (<code>multi_modal_uuids</code>) to skip re-hashing, or omit the raw image bytes completely when they expect a cache hit.</p>
+<p>The <a href="https://docs.vllm.ai/en/latest/features/multimodal_inputs/">official vLLM multimodal docs</a> include an explicit security warning about that shortcut: vLLM does not verify a client-supplied ID against the image bytes, and the caller's identity is not part of the cache key. If two untrusted users share one server and guess each other's image ID, one could read another's cached image embeddings. In multi-tenant deployments, isolate untrusted callers and set <code>--allowed-media-domains</code> plus <code>VLLM_MEDIA_URL_ALLOW_REDIRECTS=0</code> so a malicious image URL cannot trick the server into fetching internal network addresses (Server-Side Request Forgery, or SSRF).</p>
+<h3 id="bug-1-the-encoder-cache-pin-leak-i-fixed-in-vllm-70242-merged">Real Bug 1: The multimodal encoder cache pin leak (<a href="https://github.com/vllm-project/vllm/pull/70242">vLLM #70242</a>)</h3>
+<p>Keeping track of when cached image embeddings are pinned (protected from eviction) and when they can be freed inside the scheduler is easy to get wrong. Tracing how the encoder cache interacts with vLLM's V1 scheduler led me to my first core scheduler fix (<a href="https://github.com/vllm-project/vllm/pull/70242"><code>vllm-project/vllm#70242</code></a>).</p>
+<p>Walk through what happened to Maya's Turn 2 with <code>screenshot.png</code>:</p>
+<ol>
+<li>Turn 1 finishes and leaves <code>screenshot.png</code>'s embeddings warm in the encoder cache's freeable pool, ready for Turn 2 to reuse or for another request to evict if space runs low.</li>
+<li>Turn 2 enters the scheduler from the waiting queue. The scheduler checks the encoder cache, gets a cache hit, and pins <code>screenshot.png</code> out of the freeable pool so nobody can evict it while Turn 2 is being scheduled.</li>
+<li>Right after pinning, two rare checks could drop Turn 2's allowed token budget for this step all the way to zero (for example, a multi-token-prediction lookahead reservation, or a second image in the same prompt failing to fit and rolling the whole step back to zero).</li>
+<li>Because Turn 2 had zero tokens to run on this step, the scheduler put it back in the waiting queue for later. The bug was simple: the requeue path forgot to release that pin. <code>screenshot.png</code> stayed stuck outside the freeable pool, blocking later requests from reclaiming its encoder slots.</li>
+</ol>
+<p>At first, the fix looked simple: whenever a waiting request's token budget drops to zero, I could just call <code>free()</code> to release its encoder cache pin. Before shipping that one-line change, I checked every model type that shares this scheduler.</p>
+<p>That check caught a hidden trap. Vision models like Qwen2.5-VL borrow slots from the cache and return them when done, whereas speech and translation models like Whisper and BART manage their encoder cache differently. On a skipped waiting request, Whisper never subtracted any slots from its free counter, yet its <code>free()</code> function unconditionally adds those slots back anyway. If I had called <code>free()</code> blindly on a 1,000-slot cache, Whisper would have added 600 slots that were never removed, pushing the free counter to 1,600 out of 1,000.</p>
+<figure id="figure-10"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/08-multimodal-encoder-bug.png"><img alt="Step-by-step trace of vLLM PR #70242: a waiting image hit pinned the encoder cache before num_new_tokens dropped to 0, leaking the pin; releasing it required guarding Whisper/BART's non-idempotent free()." class="animated" data-still="assets/08-multimodal-encoder-bug.png" decoding="async" height="640" loading="lazy" src="assets/08-multimodal-encoder-bug.gif" width="1200"></picture>
+<figcaption><span class="num">FIG. 10</span><span>Step-by-step trace of vLLM PR #70242: a waiting image hit pinned the encoder cache before its step budget dropped to 0, leaking the pin; fixing it required guarding Whisper and BART's slot counter.</span></figcaption>
+</figure>
+<p>To make the release safe, I guarded it so it skips encoder-decoder models and mismatched requests, and added shared-owner tests proving that unpinning Turn 2 never unpins an image still owned by another active user.</p>
+<h3 id="two-more-real-control-plane-edge-cases">Three more core bugs I fixed in vLLM and SGLang</h3>
+<p>Reading the offload cache, streaming parser, and Rust gateway exposed three more edge cases that compound fast under production traffic. For each one, look at what the system is supposed to do, what broke, and what my fix changed:</p>
+<ul>
+<li>CPU KV offload eviction stranding child branches (<a href="https://github.com/vllm-project/vllm/pull/72778"><code>vllm-project/vllm#72778</code></a>): when GPU memory fills up, vLLM can offload older KV cache chunks to CPU RAM and evict them later under an Adaptive Replacement Cache (ARC) policy. Just like the prefix-tree rule in Section 03, the cache is supposed to evict child branches before evicting the shared root prefix they depend on. Picture a shared system prompt followed by a middle shared chunk and then a child branch. When that middle chunk was pinned by an active user, vLLM's eviction loop stopped there and never looked past it for the child branch underneath; instead, it evicted the shared root prefix first, stranding the child behind a deleted root. I changed the loop to look past pinned shared chunks and evict their children first, while tracking visited chunks per pass so eviction stays linear O(N) instead of quadratic O(N&sup2;), cutting owner scans on a 16-owner shared prompt from 16 down to 1.</li>
+<li>Quadratic streaming tool-call parsing (<a href="https://github.com/vllm-project/vllm/pull/70243"><code>vllm-project/vllm#70243</code></a>): when an agent streams a structured tool call with multiple parameters, the parser is supposed to read each finished parameter once and move on. For MiniMax M2 tool calls, vLLM's parser re-scanned every already-closed <code>&lt;parameter&gt;</code> tag from index 0 every time a new parameter chunk arrived, turning a K-parameter tool call into O(K&sup2;) regex work on the CPU. I cached already-closed parameter matches per parser instance so each finished parameter is parsed once, cutting streaming CPU parsing from O(K&sup2;) down to O(K).</li>
+<li>Dropped multi-tenant isolation key in SGLang's Rust gateway (<a href="https://github.com/sgl-project/sglang/pull/53449"><code>sgl-project/sglang#53449</code></a>): remember Acme Corp in Section 03 sending a private <code>cache_salt</code> tag so its cached prefix stays separate from Maya's. Every HTTP route through SGLang's Rust gateway (<code>sgl-router</code>) is supposed to forward that tag intact to the cache lookup. When traffic arrived on the Anthropic <code>/v1/messages</code> route, the gateway translated the payload into OpenAI format using an explicit allowlist of forwarded fields, and <code>cache_salt</code> was missing from that list. The gateway dropped the tag before routing, breaking both router-side salted lookup and upstream tenant KV isolation, whereas the sister <code>/v1/responses</code> route kept it. I added <code>cache_salt</code> to the <code>/v1/messages</code> forwarded allowlist so multi-tenant isolation holds across both routes.</li>
+</ul>
+<h2 id="section-07">07. How the stack evolved (2023 to 2026), competitors, and cluster orchestrators</h2>
+<p>If you read a 2024 comparison of vLLM, SGLang, and TensorRT-LLM, much of it is outdated. Between 2024 and 2026, all three single-node engines copied each other's strongest ideas until their baseline checklists converged.</p>
+<p>vLLM rewrote its engine core into <a href="https://blog.vllm.ai/2025/01/27/v1-alpha-release.html">vLLM V1</a> (alpha in January 2025, now default). V1 brought multiprocess ZMQ isolation, unified chunked prefill on by default, low-overhead block-hash prefix caching, and pluggable KV connectors (<code>NixlConnector</code>, LMCache, and experimental <code>HiSparseConnector</code> for host-memory offload), reaching up to 1.7x higher throughput than V0 (with larger gains on Vision-Language Models). Inside upstream <code>vllm</code>, contributors are also building <a href="https://github.com/vllm-project/vllm/blob/main/docs/design/model_runner_v2.md">Model Runner V2</a> (<code>docs/design/model_runner_v2.md</code>) to separate persistent GPU state from per-step input tensors and remove V1's async synchronization barrier. On governance, vLLM moved under the neutral PyTorch Foundation while Red Hat acquired Neural Magic to back enterprise vLLM deployments.</p>
+<p>SGLang grew from an academic prompt language into a production runtime running across more than 400,000 GPUs worldwide (with its creators spinning out RadixArk on a $100M seed round at a $400M valuation led by Accel and Spark Capital, backed by NVIDIA and AMD). Beyond joining the PyTorch community in March 2025, SGLang added HiCache (extending its radix tree across GPU HBM L1, pinned CPU RAM L2, and remote storage L3). It also became an early standard for large Mixture-of-Experts (MoE) models like DeepSeek-V3 and DeepSeek-R1 using Multi-head Latent Attention (MLA, which compresses KV caches into low-rank latent vectors) and DeepEP Wide Expert Parallelism (spreading sparse experts across nodes over RDMA, direct server-to-server network memory access, and NVLink, high-speed GPU-to-GPU links).</p>
+<p>While vLLM and SGLang converged on Python-orchestrated paging and prefix reuse, TensorRT-LLM made the mirror-image move: it promoted the PyTorch backend (<code>PyExecutor</code>) to default in 1.0 and removed the legacy TensorRT engine backend (<code>backend="tensorrt"</code>) and <code>trtllm-build</code> in 1.3. That freed NVIDIA to concentrate on Blackwell NVFP4 kernels, EAGLE-3 speculation, and NVIDIA NIM (NVIDIA's pre-packaged enterprise model containers) without forcing 30-minute binary compiles.</p>
+<p>The surrounding field consolidated as well:</p>
+<ul>
+<li>Hugging Face TGI (Text Generation Inference) entered maintenance mode in late 2025 and was archived read-only on March 21, 2026. Hugging Face now directs production teams to vLLM, SGLang, or <code>llama.cpp</code>.</li>
+<li><code>llama.cpp</code> (plus wrappers like Ollama and LM Studio) is standard on local laptops, Apple Silicon Macs (Metal), and CPU/edge serving via GGUF files (a compact single-file quantized model format). It targets single-user and local-device inference; it is not built for 100-concurrency datacenter GPU serving.</li>
+<li>Modular MAX and LMDeploy remain specialized alternatives, though neither matches the contributor breadth of vLLM and SGLang.</li>
+</ul>
+<p>Once single-node engines converged on paging, chunked prefill, and prefix caching, the biggest architectural shift of 2025 to 2026 moved one floor up to the cluster layer. Remember from <a href="https://x.com/heman10x/status/2128630511941874164">Part 02</a> that prefill is compute-bound while decode is memory-bandwidth-bound. On giant multi-node fleets serving long-context RAG (Retrieval-Augmented Generation, where long retrieved documents sit inside every prompt) and agent loops, running prefill and decode on the same GPU eventually limits both. Production fleets therefore use Prefill-Decode (PD) disaggregation: splitting prefill workers and decode workers onto separate GPU pools, streaming KV tensors between them over fast interconnects, and placing a KV-aware cluster router on top.</p>
+<figure id="figure-11"><img alt="In 2026, cluster routers (NVIDIA Dynamo, llm-d, sgl-router) sit above single-node engines to route by KV prefix locality and split prefill and decode onto dedicated GPU pools." decoding="async" height="640" loading="lazy" src="assets/09-cluster-orchestration-stack.png" width="1200">
+<figcaption><span class="num">FIG. 11</span><span>In 2026, cluster routers (NVIDIA Dynamo, llm-d, sgl-router) sit above single-node engines to route by KV prefix locality and split prefill and decode onto dedicated GPU pools.</span></figcaption>
+</figure>
+<p>Three cluster orchestrators sit at that top layer:</p>
+<ol>
+<li>NVIDIA Dynamo orchestrates Hopper and Blackwell NVL72 (72-GPU rack-scale NVLink) clusters above vLLM, SGLang, or TensorRT-LLM. It pairs NIXL (NVIDIA Inference Cross-Link) for asynchronous KV transfers between prefill and decode pools with its Planner and Grove gang scheduler (co-scheduling multi-GPU worker groups together for MoE fleets).</li>
+<li>llm-d is a Kubernetes-native CNCF (Cloud Native Computing Foundation) sandbox project co-founded by Red Hat, Google Cloud, IBM, CoreWeave, and NVIDIA. Built on Kubernetes Gateway API (standard HTTP routing) and LeaderWorkerSet (managing multi-pod AI workers), it targets enterprise platform teams running mixed NVIDIA, AMD, and TPU clusters.</li>
+<li>sgl-router (SGLang Model Gateway) is SGLang's native Rust gateway, pairing <code>sgl-kv-indexer</code> prefix-aware routing with native PD disaggregation workers.</li>
+</ol>
+<h2 id="section-08">08. Who uses what in the industry (and system trade-offs)</h2>
+<p>Because vLLM, SGLang, and TensorRT-LLM now share most core mechanics on paper, engineering teams choose based on two hard constraints: how much of their prompt repeats across requests, and whether they want multi-vendor hardware portability or maximum NVIDIA-only throughput.</p>
+<p>Public production deployments split along those lines:</p>
+<ul>
+<li>LinkedIn adopted vLLM across 50+ generative AI products (including Hiring Assistant and AI Job Search) that handle thousands of queries per second (QPS). Their team reported roughly 10% tokens-per-second (TPS) gains, sub-600 ms P95 latency (95th-percentile response time), and 60+ GPUs saved on scaled workloads. Snowflake runs Snowflake Cortex AI and Model Serving on vLLM (<code>Snowflake-Labs/vllm</code>), Cloudflare runs vLLM inside Workers AI at the edge, Roblox uses it for high-concurrency conversational and safety workloads, and Red Hat backs it as the foundation of Red Hat AI.</li>
+<li>xAI runs SGLang across huge GPU clusters for Grok (SGLang lead Lianmin Zheng worked directly on xAI's inference stack before co-founding RadixArk). Cursor runs SGLang for low-latency coding assistance where shared repository context and multi-turn edits generate heavy prefix overlap. LMSYS Chatbot Arena runs it in production (measuring that 74.1% cache hit rate on Vicuna-33B), LinkedIn runs it internally alongside vLLM, and DeepSeek recommended SGLang from day one for DeepSeek-V3 and DeepSeek-R1.</li>
+<li>Baseten runs TensorRT-LLM alongside vLLM and SGLang (packaged via Truss, Baseten's open-source model packaging framework) on NVIDIA Hopper and Blackwell fleets with Dynamo for enterprise clients like OpenEvidence and Notion, reporting up to 38% latency reductions on large-scale LLM endpoints. NVIDIA NIM, Microsoft Azure, CoreWeave, and Oracle Cloud package TensorRT-LLM for NVIDIA-centric enterprise fleets.</li>
+</ul>
+<figure id="figure-12"><img alt="Positioning of major 2026 serving engines across peak datacenter throughput and prefix/architectural flexibility, paired with verified production adopters." decoding="async" height="640" loading="lazy" src="assets/10-industry-decision-matrix.png" width="1200">
+<figcaption><span class="num">FIG. 12</span><span>Positioning of major 2026 serving engines across peak datacenter throughput and prefix/architectural flexibility, paired with verified production adopters.</span></figcaption>
+</figure>
+<p>The workload rule of thumb matches both the primary papers and those deployments:</p>
+<ul>
+<li>When every incoming prompt is unique (zero prefix overlap) on NVIDIA Hopper or Blackwell hardware, TensorRT-LLM's hand-tuned kernels, NVFP4 compression, and EAGLE-3 speculation give it an edge on raw token throughput and single-stream decode speed, while vLLM V1 and SGLang track closely behind without NVIDIA-only lock-in.</li>
+<li>Once prompts share long system instructions, tool schemas, or multi-turn coding histories (roughly 60%+ prefix overlap), Time to First Token (TTFT) becomes dominated by prefix cache hit rates and cache-aware routing. That is where SGLang's RadixAttention, longest-prefix scheduling, <code>sgl-router</code>, and compressed FSMs perform better, while vLLM V1's block-hash APC gives good reuse with simpler O(1) lookups.</li>
+</ul>
+<details class="deepdive">
+<summary>Show the quick workload-to-engine decision matrix</summary>
+<ul>
+<li>Start with vLLM V1 if you swap models frequently (500+ architectures supported), need AMD/TPU/Trainium portability, want Apache 2.0 PyTorch Foundation governance, or serve mixed general-purpose traffic.</li>
+<li>Pick SGLang if your traffic is prefix-heavy (long shared system prompts, RAG chunks, multi-turn agents), if you run heavy JSON/tool-call constrained outputs, or if you serve giant MoE models like DeepSeek-V3/R1 with HiCache and PD disaggregation.</li>
+<li>Pick TensorRT-LLM 1.x if you operate large, stable NVIDIA-only fleets (H100/H200/Blackwell) where NVFP4 memory compression, EAGLE-3 decode speed, and peak NVIDIA throughput justify vendor lock-in.</li>
+<li>Pick llama.cpp / Ollama if you run locally on laptops, Apple Silicon Macs, or pure CPU/edge hardware. Never start a new deployment on archived Hugging Face TGI.</li>
+</ul>
+</details>
+<h3 id="side-by-side-launch-commands">Side-by-side launch commands</h3>
+<p>Every engine exposes the same three production knobs under different flag names: tensor parallel width, maximum sequence length, and GPU memory fraction. Compare how you launch a 4-GPU 72B model across all three:</p>
+<pre class="codeblock lang-bash"><code># vLLM V1 (--gpu-memory-utilization caps total GPU VRAM)
+vllm serve Qwen/Qwen2.5-72B-Instruct \
+  --tensor-parallel-size 4 \
+  --max-model-len 8192 \
+  --gpu-memory-utilization 0.90
+
+# SGLang (--mem-fraction-static budgets weights + static KV pool)
+python3 -m sglang.launch_server \
+  --model-path Qwen/Qwen2.5-72B-Instruct \
+  --tp-size 4 \
+  --context-length 8192 \
+  --mem-fraction-static 0.85
+
+# TensorRT-LLM 1.x (--kv_cache_free_gpu_memory_fraction is % of FREE VRAM after weights)
+trtllm-serve Qwen/Qwen2.5-72B-Instruct \
+  --tp_size 4 \
+  --max_seq_len 8192 \
+  --kv_cache_free_gpu_memory_fraction 0.90</code></pre>
+<h3 id="system-design-trade-offs-choosing-between-vllm-sglang-and-tensorrt-llm">System design trade-offs: choosing between vLLM, SGLang, and TensorRT-LLM</h3>
+<p>Launch flags look similar on a single server, whereas production scaling separates these three engines quickly. When I weigh vLLM V1, SGLang, and TensorRT-LLM (1.x <code>PyExecutor</code>) for a real cluster, the choice depends on six system trade-offs: multi-node parallelism, cold-start speed under autoscaling, multi-tier memory reuse, 99th-percentile (P99) tail latency, hardware portability, and day-to-day operational cost.</p>
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>System dimension</th>
+<th>vLLM V1</th>
+<th>SGLang</th>
+<th>TensorRT-LLM (1.x PyExecutor)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scaling bottleneck and strength</td>
+<td>vLLM supports Tensor Parallelism (TP), Pipeline Parallelism (PP, splitting layers across nodes), Data Parallelism (DP, running independent replicas), and Wide Expert Parallelism (Wide-EP), paired with <code>NixlConnector</code> for disaggregated Prefill-Decode pools. Deep cross-model abstractions add CPU scheduling overhead at very high concurrency.</td>
+<td>SGLang targets large Mixture-of-Experts (MoE) fleets like DeepSeek-V3 and DeepSeek-R1 using Wide-EP, DP attention, and native Prefill-Decode splits (such as asymmetric 1-prefill to 3-decode or 1-to-4 ratios for long reasoning outputs). Multi-node setups need careful cache eviction and worker tuning.</td>
+<td>TensorRT-LLM reaches the highest rack-scale density on NVIDIA GB200 NVL72 clusters using Multi-Node NVLink, Wide-EP with dynamic expert load balancing, and NVIDIA Dynamo Prefill-Decode splits. Multi-node scaling stays tied to NVIDIA interconnects and runtime config.</td>
+</tr>
+<tr>
+<td>Cold-start and autoscaling</td>
+<td>vLLM loads Hugging Face weights directly, then runs <code>torch.compile</code> and piecewise CUDA Graph capture. Ephemeral Kubernetes pods recompile on every scale-out unless you pre-bake or mount a shared cache via <code>VLLM_CACHE_ROOT</code>.</td>
+<td>SGLang defaults to Breakable CUDA Graphs for prefill and builds graphs 3.8x to 5.2x faster than compiler-based piecewise graphs (for example, 27.7 seconds vs 106.6 seconds on Qwen3-235B-A22B, a 94-layer MoE model). Shorter graph capture cuts pod warmup time under bursty traffic.</td>
+<td><code>PyExecutor</code> removed the old 30-minute <code>trtllm-build</code> step, so pods load raw checkpoints directly. First-boot <code>torch.compile</code> and static batch-bucket CUDA Graph capture still slow cold starts unless you persist <code>TORCHINDUCTOR_CACHE_DIR</code> on fast storage.</td>
+</tr>
+<tr>
+<td>Memory and prefix caching</td>
+<td>PagedAttention keeps VRAM waste under 4% alongside flat block-hash prefix caching. Native <code>OffloadingConnector</code> moves cold KV blocks to CPU RAM (under ARC eviction) and local NVMe solid-state drives, whereas external <code>LMCache</code> keeps offloaded caches alive across server restarts.</td>
+<td>RadixAttention tracks shared prefixes in a CPU radix tree, and <code>HiCache</code> extends that tree into pinned CPU RAM and distributed KV stores such as Mooncake or DeepSeek 3FS. Production multi-turn deployments report 56% to 84% lower TTFT once cache hit rates reach 80%.</td>
+<td><code>KVCacheManager</code> pairs paged radix-style reuse with Blackwell NVFP4 4-bit weights and KV storage, which cuts a 70B model from ~140 GB in FP16 to ~40 GB so far more GPU HBM stays free for KV blocks. Cross-node KV transfers run through NIXL over RDMA.</td>
+</tr>
+<tr>
+<td>Tail latency (P99) vs throughput</td>
+<td>Unified chunked prefill keeps P95 and P99 TTFT and Inter-Token Latency (ITL, time between generated tokens) steady across mixed short and long random prompts. Peak NVIDIA throughput sits slightly below a tuned TensorRT-LLM setup.</td>
+<td>Cache-aware Longest Prefix Match scheduling cuts TTFT heavily on shared system prompts and agent loops, and Prefill-Decode splits keep P99 ITL smooth. Greedy prefix ordering can stretch P99 TTFT on cold unique prompts unless paired with fairness or aging limits.</td>
+<td>Fused CUDA kernels, NVFP4, and EAGLE-3 speculation give the highest peak NVIDIA throughput and lowest single-stream ITL. <code>GUARANTEED_NO_EVICT</code> prevents mid-stream pauses, whereas P99 TTFT queues up once concurrency fills the reserved KV budget.</td>
+</tr>
+<tr>
+<td>Hardware and model velocity</td>
+<td>vLLM runs on NVIDIA, AMD ROCm, Google TPU (via native PyTorch), AWS Trainium, Intel Gaudi, and CPUs, with day-0 community support across 500+ model architectures. It is governed neutrally by the PyTorch Foundation.</td>
+<td>SGLang runs on NVIDIA, AMD ROCm, and Google TPU (via JAX and native PyTorch), with day-0 velocity on frontier MoE and agent models. It is backed commercially by RadixArk alongside an open-source contributor community.</td>
+<td>TensorRT-LLM runs only on NVIDIA GPUs and is governed solely by NVIDIA. Major models get support quickly, whereas newer or unusual community architectures take longer to appear.</td>
+</tr>
+<tr>
+<td>Operational trade-off</td>
+<td>Simple single-node setup and broad model coverage, though deep abstraction layers can hide edge cases across model families.</td>
+<td>Tight co-design across the radix cache, overlap scheduler, and <code>sgl-router</code>, whereas fast releases mean edge protocol adapters can lag core changes.</td>
+<td>Top hardware efficiency on large NVIDIA fleets, paired with strict vendor lock-in and heavier tuning across YAML graph configs and Dynamo clusters.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Tables show the spec sheet, whereas reading and patching these codebases shows what breaks first when traffic grows. If a team asked me which engine to self-host tomorrow, here is how I weigh the three:</p>
+<ol>
+<li>vLLM V1 is my default pick for general-purpose serving and multi-vendor fleets. It adds new model architectures on day zero and runs under neutral PyTorch Foundation governance across NVIDIA, AMD, TPU, and Trainium hardware. In production, you feel the cost of that breadth in two ways: Kubernetes autoscaling repeats <code>torch.compile</code> warmup unless you persist <code>VLLM_CACHE_ROOT</code>, and one shared engine has to handle 500+ architectures and hybrid caches behind deep abstraction layers. That wide surface area is why a small scheduler fix can trigger model-specific edge cases, like the Whisper and BART <code>free()</code> slot-counter bug I had to guard against in <a href="https://github.com/vllm-project/vllm/pull/70242"><code>#70242</code></a>.</li>
+<li>SGLang is my first pick for coding agents, RAG pipelines, and large MoE models like DeepSeek-V3 and DeepSeek-R1. Its radix cache, overlap scheduler, HiCache tiered storage, and Breakable CUDA Graphs fit together tightly, so multi-turn prefix reuse stays high and new pods build prefill graphs 3.8x to 5.2x faster than compiler-based paths. By contrast, SGLang's fast release cadence creates a different operational risk once you run multiple tenants and API gateways. Edge protocol adapters can lag behind core engine changes if you do not test them end to end, which is how the Anthropic <code>/v1/messages</code> route in <code>sgl-router</code> dropped the <code>cache_salt</code> tenant key I fixed in <a href="https://github.com/sgl-project/sglang/pull/53449"><code>#53449</code></a>.</li>
+<li>TensorRT-LLM 1.x changed its trade-off once NVIDIA replaced the slow <code>trtllm-build</code> pipeline with <code>PyExecutor</code>. Two years ago I would have warned almost any small team away because static engine builds slowed every model change. Now it is practical again for large NVIDIA-only fleets running a stable set of models, where Blackwell NVFP4 leaves more GPU HBM for KV caches and EAGLE-3 cuts single-stream ITL across Hopper and Blackwell racks. Even so, TensorRT-LLM locks your fleet to NVIDIA hardware and lags vLLM on unusual day-0 models, whereas vLLM V1 or SGLang gives most teams nearly the same production speed without single-vendor lock-in.</li>
+</ol>
+<figure id="figure-13"><img alt="One-screen reference card comparing vLLM V1, SGLang, and TensorRT-LLM across origin idea, KV structure, execution loop, honest trade-off, and best fit." decoding="async" height="640" loading="lazy" src="assets/11-engine-cheat-sheet.png" width="1200">
+<figcaption><span class="num">FIG. 13</span><span>One-screen reference card comparing vLLM V1, SGLang, and TensorRT-LLM across origin idea, KV structure, execution loop, honest trade-off, and best fit.</span></figcaption>
+</figure>
+<h2 id="section-09">09. Five rules to keep and five checks before you deploy</h2>
+<p>Across all three engines, serving performance comes down to five mechanics:</p>
+<ol>
+<li>Split KV caches into fixed-size pages tracked by a block table so VRAM does not fragment (vLLM PagedAttention).</li>
+<li>Keep finished KV prefixes alive in a CPU radix tree, split edges on divergence, and evict unreferenced leaves least recently used (SGLang RadixAttention).</li>
+<li>Run CPU scheduling one batch ahead while the GPU computes so Python does not leave the GPU idle (SGLang overlap scheduler and vLLM async core).</li>
+<li>Isolate HTTP, tokenization, and streaming behind ZMQ sockets so network spikes cannot slow down the GPU loop (vLLM V1 and SGLang multiprocess design).</li>
+<li>Pick single-node engines by prefix overlap and hardware lock-in, and add KV-aware disaggregated routing (<code>Dynamo</code>, <code>llm-d</code>, <code>sgl-router</code>) once a single node reaches its limit.</li>
+</ol>
+<p>Before deploying a serving cluster or debugging a slow one, run through five checks:</p>
+<ol>
+<li>Measure real prompt prefix overlap across your traffic. If more than half of each prompt repeats, confirm prefix caching is active and test whether prefix-aware routing (<code>sgl-router</code> or <code>llm-d</code>) lowers TTFT.</li>
+<li>Check multi-tenant isolation whenever customers share system prompts. Verify <code>cache_salt</code> or tenant keys survive every HTTP gateway and protocol adapter all the way down into the engine cache lookup.</li>
+<li>For Vision-Language Models, measure how often identical images repeat across turns, set <code>--allowed-media-domains</code> plus <code>VLLM_MEDIA_URL_ALLOW_REDIRECTS=0</code>, and never trust unvalidated client <code>multi_modal_uuids</code> across untrusted tenants.</li>
+<li>Profile CPU step overhead next to GPU step time on small decode batches; if GPU utilization dips between steps, confirm overlap scheduling and CUDA Graphs are enabled.</li>
+<li>Do not move to disaggregated prefill-decode pools too early: on 1 to 8 GPUs, shared-GPU chunked prefill stays simpler and cheaper; use Dynamo or <code>llm-d</code> once long-context prefills force separate scaling ratios.</li>
+</ol>
+<p>To see both schedulers in real code, open <a href="https://github.com/vllm-project/vllm/blob/898b0768b4/vllm/v1/core/sched/scheduler.py#L1512">vLLM's scheduler (<code>scheduler.py:1512</code>)</a> for the <code>if num_new_tokens == 0:</code> encoder-cache release from <code>#70242</code>, then open <a href="https://github.com/sgl-project/sglang/blob/c40d843413/python/sglang/srt/mem_cache/radix_cache.py#L450">SGLang's radix cache (<code>radix_cache.py:450</code>)</a> and read the docstring of <code>match_prefix</code>. The next time an LLM endpoint slows down under load, ask two questions before changing hardware: how much of each prompt is being recomputed, and how long is the GPU waiting on Python.</p>
+<h3 id="sources-and-further-reading">Sources and further reading</h3>
+<ul>
+<li>Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody Hao Yu, Joseph E. Gonzalez, Hao Zhang, and Ion Stoica. <a href="https://arxiv.org/html/2309.06180">Efficient Memory Management for Large Language Model Serving with PagedAttention</a>. SOSP 2023 (arXiv:2309.06180).</li>
+<li>Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, Chuyue Sun, Jeff Huang, Cody Hao Yu, Shiyi Cao, Christos Kozyrakis, Ion Stoica, Joseph E. Gonzalez, Clark Barrett, and Ying Sheng. <a href="https://arxiv.org/html/2312.07104">SGLang: Efficient Execution of Structured Language Model Programs</a>. NeurIPS 2024 (arXiv:2312.07104).</li>
+<li>vLLM V1 Architecture &amp; Multimodal Inputs: <a href="https://blog.vllm.ai/2025/01/27/v1-alpha-release.html">vLLM V1 Blog Post</a>, <a href="https://docs.vllm.ai/en/latest/features/multimodal_inputs/">vLLM Multimodal Inputs Docs</a>, and <a href="https://github.com/vllm-project/vllm">vllm-project/vllm</a>.</li>
+<li>SGLang Runtime &amp; Zero-Overhead Scheduler: <a href="https://github.com/sgl-project/sglang">sgl-project/sglang</a>, LMSYS SGLang v0.4 and HiCache technical blogs.</li>
+<li>NVIDIA TensorRT-LLM: <a href="https://github.com/NVIDIA/TensorRT-LLM">NVIDIA/TensorRT-LLM</a> (<code>docs/source/developer-guide/overview.md</code> and <code>tensorrt_llm/_torch/pyexecutor/py_executor.py</code>).</li>
+<li>Author PRs referenced: <a href="https://github.com/vllm-project/vllm/pull/70242">vllm-project/vllm#70242</a>, <a href="https://github.com/vllm-project/vllm/pull/72778">vllm-project/vllm#72778</a>, <a href="https://github.com/vllm-project/vllm/pull/70243">vllm-project/vllm#70243</a>, <a href="https://github.com/sgl-project/sglang/pull/53449">sgl-project/sglang#53449</a>.</li>
+<li>Companion guides in this series: <a href="https://x.com/heman10x/status/2128259171921588346">LLM Inference 0 to 1</a> (Part 01) and <a href="https://x.com/heman10x/status/2128630511941874164">LLM Serving 0 to 1</a> (Part 02); plus other 0 to 1 breakdowns: <a href="https://x.com/heman10x/status/2127188624735457667">Sandboxes from 0 to 1</a> and <a href="https://x.com/heman10x/status/2128899814800953667">Post-Quantum Cryptography 0 to 1</a>.</li>
+</ul>
+</article>
+<footer style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;"><span>Made by <a href="../../">Hemant Kumar</a> &middot; <a href="https://github.com/Heman10x-NGU">GitHub</a> &middot; <a href="https://x.com/heman10x">X (@heman10x)</a></span> <a class="backtop" href="#top">Back to top &uarr;</a></footer></main></div>
+<script>(()=>{const buttons=document.querySelectorAll('[data-toggle]');let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;const original=new WeakMap();function update(){document.querySelectorAll('img.animated').forEach(im=>{if(!original.has(im))original.set(im,im.getAttribute('src'));const source=im.parentElement.querySelector('source');if(source)source.media=paused?'all':'not all';im.setAttribute('src',paused?im.dataset.still:original.get(im))});buttons.forEach(b=>{b.textContent=paused?'Play animations':'Pause animations';b.setAttribute('aria-pressed',String(paused))})}buttons.forEach(b=>b.addEventListener('click',()=>{paused=!paused;update()}));if(paused)update();const pr=document.querySelector('.reading-progress');function progress(){const max=document.documentElement.scrollHeight-innerHeight;pr.style.width=(max>0?100*scrollY/max:0)+'%'}addEventListener('scroll',progress,{passive:true});addEventListener('resize',progress);progress();const links=[...document.querySelectorAll('.sidebar a')];const heads=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);if(heads.length&&'IntersectionObserver'in window){const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-10% 0px -75% 0px'});heads.forEach(h=>obs.observe(h))}})();</script>
+</body>
+</html>

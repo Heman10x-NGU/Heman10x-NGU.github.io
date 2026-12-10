@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hemant Kumar</title>
-<meta name="description" content="Applied AI engineer at BNY. Inference optimization, C++ and Metal llama.cpp patches, pure-Go Firecracker microVMs, and calibrated small models (254K+ Hugging Face downloads).">
+<meta name="description" content="AI systems engineer at BNY. Model post-training and evaluation, inference kernels (llama.cpp, vLLM, Triton), pure-Go Firecracker microVMs, and calibrated small models (305K+ Hugging Face downloads).">
 <meta name="theme-color" content="#0b0b0a">
-<meta property="og:title" content="Hemant Kumar, applied AI engineer">
-<meta property="og:description" content="Applied AI engineer at BNY. Inference optimization, C++ and Metal llama.cpp patches, pure-Go Firecracker microVMs, and calibrated small models (254K+ Hugging Face downloads).">
+<meta property="og:title" content="Hemant Kumar, AI systems engineer">
+<meta property="og:description" content="AI systems engineer at BNY. Model post-training and evaluation, inference kernels (llama.cpp, vLLM, Triton), pure-Go Firecracker microVMs, and calibrated small models (305K+ Hugging Face downloads).">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://hemantkumar.pages.dev/">
 <link rel="canonical" href="https://hemantkumar.pages.dev/">
@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <script>
   try {
     var saved = localStorage.getItem("theme");
@@ -42,7 +42,6 @@
         <a href="#blogs">Blogs</a>
         <a href="#open-source">Open source</a>
         <a href="#papers">Papers</a>
-        <a href="#about">About</a>
       </nav>
       <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to light theme">
         <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -62,25 +61,25 @@
       </figure>
       <img class="avatar" src="/hemant-avatar-halftone.webp" alt="Hemant Kumar" width="72" height="72">
       <h1>Hemant Kumar</h1>
-      <p class="lead">AI systems engineer · Inference, calibrated small models, and agent sandboxes</p>
-      <p>I build AI systems end to end: inference engines, open-source decision models, isolated microVM sandboxes, and evaluation harnesses. By day, I work in Applied AI at BNY on agentic RAG, multi-agent tooling, and high-throughput financial platforms.</p>
-      <p>Outside work, I train small models on laptop hardware, patch llama.cpp in C++ and Metal, build pure-Go Firecracker sandboxes, and fix bugs upstream in inference and agent infrastructure.</p>
+      <p class="lead">AI systems engineer · Post-training, inference, and agent execution harnesses</p>
+      <p>I design, train, evaluate, and speed up AI systems: small calibrated models, inference engines, isolated microVM execution harnesses, and context systems. By day, I work in Applied AI at BNY on agentic RAG, multi-agent tooling, and high-throughput financial platforms.</p>
+      <p>Outside work, I post-train and dissect looped MoE models, write C++, Metal, and Triton kernels, build local Firecracker sandboxes, and fix bugs upstream in vLLM, llama.cpp, NVIDIA Dynamo, and Kubernetes.</p>
       <p class="links"><a href="https://github.com/Heman10x-NGU" target="_blank" rel="noopener"><span class="nw">GitHub<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="https://huggingface.co/heman10x" target="_blank" rel="noopener">Hugging <span class="nw">Face<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="https://x.com/heman10x" target="_blank" rel="noopener"><span class="nw">X<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="https://www.linkedin.com/in/heman10x/" target="_blank" rel="noopener"><span class="nw">LinkedIn<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="mailto:heman10x@gmail.com">Email</a></p>
 
       <dl class="stats">
-        <div><dt>254,187+</dt><dd>Hugging Face downloads, and growing still</dd></div>
-        <div><dt>9 solved</dt><dd>open conjectures in Lean 4 · merged in Google DeepMind</dd></div>
+        <div><dt>305,860+</dt><dd>Hugging Face downloads (201K in 30 days), and growing still</dd></div>
+        <div><dt>21 merged</dt><dd>upstream PRs in vLLM, llama.cpp, DeepMind, Dynamo, K8s, Supabase</dd></div>
         <div><dt>~$100B / day</dt><dd>financial platforms supported at BNY</dd></div>
-        <div><dt>vLLM · K8s</dt><dd>merged upstream fixes (+ Supabase, Skyvern)</dd></div>
+        <div><dt>9 solved</dt><dd>open math conjectures in Lean 4 (4 PRs merged in DeepMind)</dd></div>
       </dl>
 
       <div class="now">
         <p class="label">Now · December 2026</p>
         <dl class="rows">
-          <div><dt class="label">Proved</dt><dd>Formalized the first kernel-verified Lean 4 refutation of <a href="https://github.com/Heman10x-NGU/solved-conjectures-H/tree/main/problems/02-bayesian-security-interchangeability" target="_blank" rel="noopener">IJCAI 2016 Bayesian security game interchangeability<span class="ext" aria-hidden="true">↗</span></a> (3×3 counterexample) among <a href="https://github.com/Heman10x-NGU/solved-conjectures-H" target="_blank" rel="noopener">9 solved open conjectures<span class="ext" aria-hidden="true">↗</span></a>, with the first merged into <a href="https://github.com/google-deepmind/formal-conjectures/pull/8470" target="_blank" rel="noopener">Google DeepMind formal-conjectures<span class="ext" aria-hidden="true">↗</span></a> (#8470).</dd></div>
-          <div><dt class="label">Published</dt><dd><a href="writing/sandboxes-from-zero-to-one/">Sandboxes from Zero to One</a>, a first-principles walkthrough of Linux isolation, Firecracker microVMs, and Copy-on-Write snapshots.</dd></div>
-          <div><dt class="label">In review</dt><dd>Open fixes across vLLM, SGLang, llama.cpp, and NVIDIA Dynamo.</dd></div>
-          <div><dt class="label">Focus</dt><dd>Looped MoE inference on tight RAM, agent containment, formal math in Lean 4, and calibrated small models.</dd></div>
+          <div><dt class="label">Upstream</dt><dd>Landed 15 merged PRs this month across <a href="#open-source">vLLM, llama.cpp, NVIDIA Dynamo, Google DeepMind, and Supabase</a>, and saw my Kubernetes agent-sandbox controller fix ship in production release <a href="https://github.com/kubernetes-sigs/agent-sandbox/releases/tag/v1.0.13" target="_blank" rel="noopener">v1.0.13<span class="ext" aria-hidden="true">↗</span></a>.</dd></div>
+          <div><dt class="label">Experiments</dt><dd>Post-trained Inkling-2-Mini on unseen Lean 4 helper lemmas (pass@4 9% to 24%, zero regressions) with Coda-Lens probes and causal negative controls, and built zero-training cross-loop KV compression (3x 128K batch capacity, 1.505x Triton decode).</dd></div>
+          <div><dt class="label">Published</dt><dd>Five first-principles systems guides in <a href="#blogs">Blogs</a> covering vLLM and SGLang, LLM serving and inference, agent sandboxes, and post-quantum cryptography.</dd></div>
+          <div><dt class="label">In review</dt><dd>17 open upstream PRs across vLLM, SGLang, NVIDIA Dynamo, Google DeepMind, and Supabase.</dd></div>
         </dl>
       </div>
     </div>
@@ -93,9 +92,9 @@
       <article class="project" id="p-verdict">
         <div class="project-head">
           <h3>openJev Verdict</h3>
-          <p class="label">2026 · 424 stars · 254K+ HF downloads</p>
+          <p class="label">2026 · 427 stars · 305K+ HF downloads</p>
         </div>
-        <p class="hook">A 151M-param decision model that makes typed decisions in 20 ms, beat models up to 230 times its size on JevBench, and crossed 254,187 Hugging Face downloads.</p>
+        <p class="hook">A 151M-param decision model that makes typed decisions in 20 ms, beat models up to 230 times its size on JevBench, and crossed 305,860 Hugging Face downloads.</p>
         <p class="project-body">Most AI apps ask a chat model for JSON and retry when it breaks. Verdict skips writing text and returns a choice, score, or yes/no with confidence in one step, so normal code knows when to act and when to ask a person. It hit #1 among open models on JevBench with a browser demo, and Verdict 2.0 trained in 8.8 hours on a 6 GB laptop GPU.</p>
         <figure class="fig">
           <div class="fig-art" data-fig="verdict">
@@ -219,7 +218,7 @@
           <figcaption>JevBench score from the 20 September 2026 leaderboard: intelligence, calibration, speed, and cost, 25% each. *Verdict v1.4 was scored on the 231 public tasks; the other rows on all 534.</figcaption>
         </figure>
         <dl class="stats">
-          <div><dt>254,187+</dt><dd>Hugging Face downloads (204,500 in 30 days), and growing still</dd></div>
+          <div><dt>305,860+</dt><dd>Hugging Face downloads (201,610 in 30 days), and growing still</dd></div>
           <div><dt>74.9</dt><dd>JevBench score, #1 open model (beats 35B and GPT-5.6 Luna)</dd></div>
           <div><dt>77.10%</dt><dd>accuracy on 2,000 held-out decisions (0.0636 Brier, 1.44% ECE)</dd></div>
           <div><dt>8.8 h</dt><dd>fine-tuning on one 6 GB GTX 1660 Ti ($0 cloud spend)</dd></div>
@@ -353,10 +352,10 @@
       <article class="project" id="p-inkling-lab">
         <div class="project-head">
           <h3>inkling-lab</h3>
-          <p class="label">2026 · C++ / Metal / llama.cpp</p>
+          <p class="label">2026 · C++ / Metal / Triton / Post-training</p>
         </div>
-        <p class="hook">15x faster long-context speed on a 16 GB MacBook Air and three llama.cpp patches for Thinking Machines' Inkling 2 Mini (26.4B looped MoE).</p>
-        <p class="project-body">Built within 48 hours of Inkling 2 Mini's release. On a 16 GB Mac, long prompts overflowed RAM onto disk and slowed the model to 1.2 tokens a second. Cutting its temporary memory 8x kept it in RAM and restored 18.4 tokens a second. I also patched llama.cpp to measure layer speed, cut 893 extra GPU steps per token with identical output, and inspect how its weights work.</p>
+        <p class="hook">15x faster long-context decode on a 16 GB Mac, an 8.5x VRAM reduction merged into llama.cpp, a 1.505x Triton KV-compression kernel, and Lean 4 post-training on Inkling 2 Mini (26.4B looped MoE).</p>
+        <p class="project-body">Started within 48 hours of Inkling 2 Mini's release. On a 16 GB MacBook Air, long prompts spilled into swap and dropped speed to 1.2 tok/s; cutting the working buffer 8x restored 18.4 tok/s, and three llama.cpp patches profiled layers and cut 893 redundant Metal dispatches per token. Since then, I upstreamed an 8.5x CUDA compute-buffer fix to llama.cpp (#33256) and built zero-training cross-loop KV compression (32.00 down to 10.09 KiB/tok, 3x 128K batch capacity, 31/32 exact retrieval, 1.505x fused Triton decode). I also post-trained the 4-bit model on post-cutoff Lean 4 helper lemmas (pass@1 5% to 15%, pass@4 9% to 24%, zero regressions, p = 6.1e-5), using Coda-Lens probes to cut Loop-3 'sorry' probability from 0.7784 to 0.0684 on 32/32 dev prompts.</p>
         <figure class="fig">
           <div class="fig-art" data-fig="inkling-lab">
 <div class="fig-wide">
@@ -407,13 +406,14 @@
           <figcaption>Inkling 2 Mini 32K-context decode speed on a 16 GB MacBook Air M4. Shrinking the working buffer 8x keeps the 7.35 GiB model out of swap.</figcaption>
         </figure>
         <dl class="stats">
-          <div><dt>18.4 tok/s</dt><dd>32K decode vs 1.2 tok/s default (15x faster; 18.1 tok/s at 65K)</dd></div>
-          <div><dt>8x</dt><dd>smaller working buffer (3,404 MiB down to 425 MiB)</dd></div>
-          <div><dt>-893</dt><dd>Metal GPU dispatches cut per token (6,961 to 6,068), bit-exact</dd></div>
-          <div><dt>3</dt><dd>C++/Metal llama.cpp patches (GPU profiler, inkscope, graph edits)</dd></div>
+          <div><dt>18.4 tok/s</dt><dd>32K decode on 16 GB M4 vs 1.2 tok/s default (15x faster)</dd></div>
+          <div><dt>8.5x less</dt><dd>CUDA compute buffer merged in llama.cpp #33256 (6.74 to 0.79 GiB)</dd></div>
+          <div><dt>3.0x · 1.5x</dt><dd>128K KV batch capacity &amp; Triton decode via cross-loop KQ-SVD</dd></div>
+          <div><dt>9% → 24%</dt><dd>unseen Lean 4 pass@4 after post-training (0 regressions)</dd></div>
         </dl>
         <p class="project-links">
           <a href="https://github.com/Heman10x-NGU/inkling-lab" target="_blank" rel="noopener"><span class="nw">GitHub<span class="ext" aria-hidden="true">↗</span></span></a>
+          <a href="https://github.com/ggml-org/llama.cpp/pull/33256" target="_blank" rel="noopener">llama.cpp PR <span class="nw">#33256<span class="ext" aria-hidden="true">↗</span></span></a>
         </p>
       </article>
 
@@ -527,15 +527,65 @@
   <section class="section" id="blogs" aria-labelledby="blogs-title">
     <div class="wrap">
       <h2 id="blogs-title">Blogs</h2>
-      <article class="project" id="w-sandboxes">
+      <p class="reading-intro">First-principles visual guides to inference engines, GPU serving, agent isolation, and cryptography.</p>
+
+      <article class="blog-item" id="w-vllm-sglang">
+        <div class="project-head">
+          <h3><a href="writing/vllm-sglang-0-to-1/">vLLM &amp; SGLang 0 to 1</a></h3>
+          <p class="label">Dec 2026 · Inference 03 · 13 visuals</p>
+        </div>
+        <p class="project-body">How one HTTP prompt moves through vLLM V1, SGLang, and TensorRT-LLM: PagedAttention, RadixAttention prefix trees, CUDA Graphs, ZeroMQ process boundaries, NVIDIA Dynamo, and real multimodal cache bugs I fixed upstream.</p>
+        <p class="project-links">
+          <a href="writing/vllm-sglang-0-to-1/">Read article</a>
+          <a href="https://x.com/heman10x/status/2130403663437049996" target="_blank" rel="noopener">Read on <span class="nw">X<span class="ext" aria-hidden="true">↗</span></span></a>
+        </p>
+      </article>
+
+      <article class="blog-item" id="w-post-quantum">
+        <div class="project-head">
+          <h3><a href="writing/post-quantum-cryptography-0-to-1/">Post-Quantum Cryptography 0 to 1</a></h3>
+          <p class="label">Dec 2026 · Cryptography · 13 visuals</p>
+        </div>
+        <p class="project-body">How internet encryption works, why Shor's algorithm breaks RSA and elliptic curves, why AI labs accelerated the timeline, and how TLS, browsers, banks, and blockchains are migrating to lattice-based locks (ML-KEM and ML-DSA).</p>
+        <p class="project-links">
+          <a href="writing/post-quantum-cryptography-0-to-1/">Read article</a>
+          <a href="https://x.com/heman10x/status/2128899814800953667" target="_blank" rel="noopener">Read on <span class="nw">X<span class="ext" aria-hidden="true">↗</span></span></a>
+        </p>
+      </article>
+
+      <article class="blog-item" id="w-llm-serving">
+        <div class="project-head">
+          <h3><a href="writing/llm-serving-0-to-1/">LLM Serving 0 to 1: How a GPU serves everyone at once</a></h3>
+          <p class="label">Dec 2026 · Inference 02 · 18 visuals</p>
+        </div>
+        <p class="project-body">How continuous batching, chunked prefill, token budgets, TTFT vs TPOT latency trade-offs, fair scheduling, and disaggregated prefill/decode work together inside a production LLM server.</p>
+        <p class="project-links">
+          <a href="writing/llm-serving-0-to-1/">Read article</a>
+          <a href="https://x.com/heman10x/status/2128630511941874164" target="_blank" rel="noopener">Read on <span class="nw">X<span class="ext" aria-hidden="true">↗</span></span></a>
+        </p>
+      </article>
+
+      <article class="blog-item" id="w-llm-inference">
+        <div class="project-head">
+          <h3><a href="writing/llm-inference-0-to-1/">LLM Inference 0 to 1</a></h3>
+          <p class="label">Dec 2026 · Inference 01 · 46 visuals</p>
+        </div>
+        <p class="project-body">From GPU memory bandwidth and KV cache arithmetic to multi-chip sharding, Mixture-of-Experts weights, and speculative decoding, with worked H100, H200, and TPU v5e examples.</p>
+        <p class="project-links">
+          <a href="writing/llm-inference-0-to-1/">Read article</a>
+          <a href="https://x.com/heman10x/status/2128259171921588346" target="_blank" rel="noopener">Read on <span class="nw">X<span class="ext" aria-hidden="true">↗</span></span></a>
+        </p>
+      </article>
+
+      <article class="blog-item" id="w-sandboxes">
         <div class="project-head">
           <h3><a href="writing/sandboxes-from-zero-to-one/">Sandboxes from Zero to One</a></h3>
-          <p class="label">Nov 2026 · 41.7K views on X</p>
+          <p class="label">Nov 2026 · 41.7K views on X · 9 diagrams</p>
         </div>
-        <p class="hook">Kernels, virtual machines, memory, isolation, and the infrastructure behind AI agents.</p>
-        <p class="project-body">When you hand an AI model a terminal, what stops it from stepping outside its task? I wrote this guide while building branchvm to explain sandboxes from the ground up: system calls, containers versus Firecracker microVMs, snapshot restores, shared disk and memory, and offline host proxies, illustrated with nine diagrams and real benchmarks.</p>
+        <p class="project-body">Kernels, virtual machines, memory, isolation, and the infrastructure behind AI agents. Written while building branchvm: system calls, containers vs Firecracker microVMs, snapshot restores, shared CoW disk and memory, and offline host proxies.</p>
         <p class="project-links">
           <a href="writing/sandboxes-from-zero-to-one/">Read article</a>
+          <a href="https://x.com/heman10x/status/2127188624735457667" target="_blank" rel="noopener">Read on <span class="nw">X<span class="ext" aria-hidden="true">↗</span></span></a>
           <a href="https://github.com/Heman10x-NGU/branchvm" target="_blank" rel="noopener">branchvm on <span class="nw">GitHub<span class="ext" aria-hidden="true">↗</span></span></a>
         </p>
       </article>
@@ -545,16 +595,19 @@
   <section class="section" id="open-source" aria-labelledby="oss-title">
     <div class="wrap">
       <h2 id="oss-title">Open source</h2>
-      <p class="reading-intro">Merged upstream fixes in inference engines, sandbox controllers, MCP servers, and formal math.</p>
+      <p class="reading-intro">21 merged upstream PRs across 9 production repositories in inference runtimes, sandbox controllers, formal math, and developer tooling, with 17 more open in review.</p>
       <ul class="more">
-        <li><a href="https://github.com/vllm-project/vllm/pull/70511" target="_blank" rel="noopener"><span class="nw">vLLM<span class="ext" aria-hidden="true">↗</span></span></a><span>Fixed frontend chat renderers so PIL image parts render cleanly for Inkling multimodal inputs (#70511).</span></li>
-        <li><a href="https://github.com/kubernetes-sigs/agent-sandbox/pull/2442" target="_blank" rel="noopener">Kubernetes <span class="nw">agent-sandbox<span class="ext" aria-hidden="true">↗</span></span></a><span>Updated the SandboxClaim controller to surface rejected environment-variable injections as EnvVarsInjectionRejected (#2442).</span></li>
-        <li><a href="https://github.com/google-deepmind/formal-conjectures/pull/8470" target="_blank" rel="noopener">Google DeepMind <span class="nw">formal-conjectures<span class="ext" aria-hidden="true">↗</span></span></a><span>Merged Palomar-verified Lean 4 disproof of the ECAI 2025 stability threshold conjecture for all odd N ≥ 7 (#8470).</span></li>
-        <li><a href="https://github.com/supabase/mcp/pulls?q=is%3Apr+author%3AHeman10x-NGU+is%3Amerged" target="_blank" rel="noopener">Supabase <span class="nw">MCP<span class="ext" aria-hidden="true">↗</span></span></a><span>Fixed edge-function import-map path resolution, stale import-map reuse on redeploy, and us-west-2 project region handling (#588, #591, #639).</span></li>
-        <li><a href="https://github.com/Skyvern-AI/skyvern/pull/7769" target="_blank" rel="noopener"><span class="nw">Skyvern<span class="ext" aria-hidden="true">↗</span></span></a><span>Replaced a database-specific distinct step count query with a portable SQL query (#7769).</span></li>
+        <li><a href="https://github.com/ggml-org/llama.cpp/pull/33256" target="_blank" rel="noopener"><span class="nw">llama.cpp<span class="ext" aria-hidden="true">↗</span></span></a><span>Gave each split of a looped layer its own short-lived GPU copy in ggml_backend_sched (#33256). Cut CUDA0 compute buffer 8.5x on Inkling 2 Mini (6,736.56 to 787.86 MiB at -cmoe -ub 512; 7,245.48 to 3,151.45 MiB at -ub 2048) with exact perplexity parity (7.6937, mean KLD 0.000000) and 15% faster prefill (474.24 to 547.14 tok/s) when looped experts sit on GPU.</span></li>
+        <li><a href="https://github.com/vllm-project/vllm/pulls?q=is%3Apr+author%3AHeman10x-NGU+is%3Amerged" target="_blank" rel="noopener">vLLM (8 <span class="nw">merged)<span class="ext" aria-hidden="true">↗</span></span></a><span>Fixed KV offload tiering pinning (#72944) and ARC eviction past ineligible shared T1 chunks (#72778), freed leaked multimodal encoder cache hits in the scheduler (#70242), fixed four Rust frontend bugs on /v1/*/render and /v1/messages (#72777, #72564, #71714, #71713), and fixed Inkling PIL image rendering (#70511).</span></li>
+        <li><a href="https://github.com/google-deepmind/formal-conjectures/pulls?q=is%3Apr+author%3AHeman10x-NGU+is%3Amerged" target="_blank" rel="noopener">Google DeepMind (4 <span class="nw">merged)<span class="ext" aria-hidden="true">↗</span></span></a><span>Merged a Palomar-verified Lean 4 disproof of the ECAI 2025 stability threshold conjecture for all odd N ≥ 7 (#8470), added 2026 bounds and disproof records for Bloch's constant (#9004) and Tuza's conjecture (#9005), and reclassified Ferreira's prime-gap conjectures (#9002).</span></li>
+        <li><a href="https://github.com/ai-dynamo/dynamo/pull/20241" target="_blank" rel="noopener">NVIDIA <span class="nw">Dynamo<span class="ext" aria-hidden="true">↗</span></span></a><span>Fixed the Anthropic frontend so dropped non-streaming requests are recorded as cancelled (#20241).</span></li>
+        <li><a href="https://github.com/kubernetes-sigs/agent-sandbox/pull/2442" target="_blank" rel="noopener">Kubernetes <span class="nw">agent-sandbox<span class="ext" aria-hidden="true">↗</span></span></a><span>Updated the SandboxClaim controller so rejected env-var overrides and missing target containers fail fast as EnvVarsInjectionRejected instead of retrying until SDK timeout (#2442, shipped in production release v1.0.13).</span></li>
+        <li><a href="https://github.com/search?q=is%3Apr+author%3AHeman10x-NGU+is%3Amerged+org%3Asupabase&amp;type=pullrequests" target="_blank" rel="noopener">Supabase (5 <span class="nw">merged)<span class="ext" aria-hidden="true">↗</span></span></a><span>Fixed S3 AbortMultipartUpload to return 204 No Content (storage #1742), fixed MCP edge-function import-map path resolution, stale redeploy reuse, and us-west-2 region handling (mcp #588, #591, #639), and fixed a Llamafile OpenAI SDK example (#54191).</span></li>
+        <li><a href="https://github.com/Skyvern-AI/skyvern/pull/7769" target="_blank" rel="noopener"><span class="nw">Skyvern<span class="ext" aria-hidden="true">↗</span></span></a><span>Replaced a database-specific distinct step count query with portable SQL (#7769).</span></li>
       </ul>
       <p class="project-links">
-        <a href="https://github.com/search?q=is%3Apr+author%3AHeman10x-NGU+is%3Amerged+-user%3AHeman10x-NGU&amp;type=pullrequests" target="_blank" rel="noopener">All merged upstream PRs on <span class="nw">GitHub<span class="ext" aria-hidden="true">↗</span></span></a>
+        <a href="https://github.com/search?q=is%3Apr+author%3AHeman10x-NGU+is%3Amerged+-user%3AHeman10x-NGU&amp;type=pullrequests" target="_blank" rel="noopener">All 21 merged upstream PRs on <span class="nw">GitHub<span class="ext" aria-hidden="true">↗</span></span></a>
+        <a href="https://github.com/search?q=is%3Apr+author%3AHeman10x-NGU+is%3Aopen+-user%3AHeman10x-NGU&amp;type=pullrequests" target="_blank" rel="noopener">17 open in <span class="nw">review<span class="ext" aria-hidden="true">↗</span></span></a>
       </p>
     </div>
   </section>
@@ -584,7 +637,7 @@
       <h2 id="papers-title">Papers reproduced</h2>
       <p class="reading-intro">When a paper or benchmark looks useful, I implement or test it on local hardware to see where the claims hold.</p>
       <ul class="papers">
-        <li><a href="https://github.com/Heman10x-NGU/inkling-lab" target="_blank" rel="noopener">Inkling 2 Mini (Thinking <span class="nw">Machines)<span class="ext" aria-hidden="true">↗</span></span></a>: Metal profiling, llama.cpp patches, and weight-geometry dissection</li>
+        <li><a href="https://github.com/Heman10x-NGU/inkling-lab" target="_blank" rel="noopener">Inkling 2 Mini (Thinking <span class="nw">Machines)<span class="ext" aria-hidden="true">↗</span></span></a>: Metal profiling, llama.cpp patches, cross-loop KV compression in Triton, and Lean 4 SFT/GRPO post-training with Coda-Lens probes</li>
         <li><a href="https://github.com/Heman10x-NGU/expert-stream" target="_blank" rel="noopener">HOBBIT, PowerInfer, and <span class="nw">Fiddler<span class="ext" aria-hidden="true">↗</span></span></a>: MoE expert streaming and controlled falsification on 16 GB RAM</li>
         <li><a href="https://github.com/Heman10x-NGU/dag-moe-reproduction" target="_blank" rel="noopener">DAG-MoE (ICML <span class="nw">2026)<span class="ext" aria-hidden="true">↗</span></span></a>: dynamic routing reproduced in PyTorch on an M4 laptop (7.64 vs 7.59 val loss below the crossover regime)</li>
         <li><a href="https://github.com/Heman10x-NGU/still-mini-kv-compactor" target="_blank" rel="noopener">Still, KV-cache <span class="nw">compaction<span class="ext" aria-hidden="true">↗</span></span></a>: 1.3M Perceiver compactor showing why 8x RoPE compaction breaks retrieval geometry (0.12 vs 0.54 baseline)</li>
@@ -621,8 +674,8 @@
     <div class="wrap">
       <h2 id="stack-title">Stack</h2>
       <dl class="rows">
-        <div><dt class="label">Languages</dt><dd>Python, Go, C, C++, TypeScript, Java, SQL, Lean 4</dd></div>
-        <div><dt class="label">AI &amp; ML</dt><dd>PyTorch, MLX, llama.cpp, vLLM, Hugging Face, ONNX, WebGPU, fine-tuning, calibration, RAG, evals, MCP</dd></div>
+        <div><dt class="label">Languages</dt><dd>Python, Go, C, C++, Rust, TypeScript, Java, SQL, Lean 4</dd></div>
+        <div><dt class="label">AI &amp; ML</dt><dd>PyTorch, Triton, MLX, llama.cpp, vLLM, SGLang, Hugging Face, ONNX, WebGPU, post-training (SFT/GRPO), calibration, context engineering, RAG, evals, MCP</dd></div>
         <div><dt class="label">Systems</dt><dd>Apple Metal profiling, Firecracker KVM, Linux netns, nftables, cgroups v2, XFS reflink, overlapped NVMe I/O</dd></div>
         <div><dt class="label">Backend</dt><dd>FastAPI, Spring Boot, Node.js, gRPC, Kafka, Redis, PostgreSQL, SQLite</dd></div>
         <div><dt class="label">Infra</dt><dd>Docker, Kubernetes, Prometheus, GitHub Actions</dd></div>
@@ -630,18 +683,11 @@
     </div>
   </section>
 
-  <section class="section about" id="about" aria-labelledby="about-title">
-    <div class="wrap">
-      <h2 id="about-title">About</h2>
-      <p>I like working across the full stack, down to NVMe queue depth and Metal GPU dispatches and up to model calibration and agent tool use. Away from the keyboard, I travel with friends, lift, and spend time outdoors.</p>
-      <p>If a problem doesn't break the laws of physics, it can be solved, however hard it is. I'm open to research collaborations and Applied AI, ML Systems, or Research Engineering roles focused on inference, post-training, evals, or agent infrastructure. Reach out on <a href="https://x.com/heman10x" target="_blank" rel="noopener"><span class="nw">X<span class="ext" aria-hidden="true">↗</span></span></a>, <a href="https://www.linkedin.com/in/heman10x/" target="_blank" rel="noopener"><span class="nw">LinkedIn<span class="ext" aria-hidden="true">↗</span></span></a>, or by <a href="mailto:heman10x@gmail.com">email</a>.</p>
-    </div>
-  </section>
 </main>
 
 <footer class="site-footer">
   <div class="wrap">
-    <p>I post what I'm building and writing on X. Follow along at <a href="https://x.com/heman10x" target="_blank" rel="noopener"><span class="nw">@heman10x<span class="ext" aria-hidden="true">↗</span></span></a>.</p>
+    <p>Open to Applied AI, ML Systems, and Research Engineering roles focused on post-training, inference, evals, or agent infrastructure. I post what I'm building and writing on X at <a href="https://x.com/heman10x" target="_blank" rel="noopener"><span class="nw">@heman10x<span class="ext" aria-hidden="true">↗</span></span></a>.</p>
     <p class="links"><a href="https://github.com/Heman10x-NGU" target="_blank" rel="noopener"><span class="nw">GitHub<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="https://huggingface.co/heman10x" target="_blank" rel="noopener">Hugging <span class="nw">Face<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="https://x.com/heman10x" target="_blank" rel="noopener"><span class="nw">X<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="https://www.linkedin.com/in/heman10x/" target="_blank" rel="noopener"><span class="nw">LinkedIn<span class="ext" aria-hidden="true">↗</span></span></a> · <a href="mailto:heman10x@gmail.com">Email</a></p>
     <p class="small">© 2026 Hemant Kumar</p>
   </div>
