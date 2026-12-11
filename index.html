@@ -77,7 +77,7 @@
         <p class="label">Now · December 2026</p>
         <dl class="rows">
           <div><dt class="label">Upstream</dt><dd>Merged 15 upstream PRs this month across <a href="#open-source">vLLM, llama.cpp, Google DeepMind, NVIDIA Dynamo, and Supabase</a>, and my fix in Kubernetes SIG Apps agent-sandbox shipped in production release <a href="https://github.com/kubernetes-sigs/agent-sandbox/releases/tag/v1.0.13" target="_blank" rel="noopener">v1.0.13<span class="ext" aria-hidden="true">↗</span></a>.</dd></div>
-          <div><dt class="label">AI research</dt><dd>Post-trained Inkling 2 Mini on unseen Lean 4 helper lemmas (pass@4 9% to 24%, zero regressions) and built a zero-training cross-loop KV compression Triton kernel (3x 128K batch capacity).</dd></div>
+          <div><dt class="label">AI research</dt><dd>Released <a href="https://github.com/Heman10x-NGU/inkling-kv-lla" target="_blank" rel="noopener">inkling-kv-lla<span class="ext" aria-hidden="true">↗</span></a> (zero-training cross-loop KV compression and 1.505x fused Triton decode for 26.4B Inkling 2 Mini, 3x 128K batch capacity) and post-trained the 4-bit model on unseen Lean 4 helper lemmas (pass@4 9% to 24%, zero regressions).</dd></div>
           <div><dt class="label">Published</dt><dd>Five first-principles systems guides in <a href="#blogs">Blogs</a> covering vLLM and SGLang, LLM serving and inference, agent sandboxes, and post-quantum cryptography.</dd></div>
           <div><dt class="label">In review</dt><dd>17 open upstream PRs across vLLM, SGLang, NVIDIA Dynamo, Google DeepMind, and Supabase.</dd></div>
         </dl>
@@ -231,6 +231,111 @@
         </p>
       </article>
 
+      <article class="project" id="p-inkling-kv-lla">
+        <div class="project-head">
+          <h3>inkling-kv-lla</h3>
+          <p class="label">2026 · Triton / PyTorch / NVIDIA A100-80GB</p>
+        </div>
+        <p class="hook">Zero-training cross-loop KV cache compression and a 1.505x fused affine-sink Triton decode kernel for 26.4B Inkling 2 Mini, tripling 128K batch capacity with zero retrieval regressions.</p>
+        <p class="project-body">Inkling 2 Mini runs 48 logical decoder visits per token, and six of its eight full-context KV slots come from just two physical layers looping three times with no RoPE and 0.76 to 0.89 cross-loop key similarity. After pass 3, I fold all three passes into one compact latent via query-weighted KQ-SVD plus FP8 or UINT4 quantization, absorb the key decoder straight into Q, and preserve Inkling's zero-value attention sink exact to 4e-7 in Triton. On 32 locked 3K to 24K prompts, masking those slots drops retrieval to 0/32 and independent-pass PCA collapses to 3/32, while LLA+FP8 keeps 31/32 (0 regressions vs 30/32 stock) and LLA+UINT4 cuts full KV from 32.00 down to 10.09 KiB/tok.</p>
+        <figure class="fig">
+          <div class="fig-art" data-fig="inkling-kv-lla">
+<div class="fig-wide">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 318" width="100%" role="img" aria-labelledby="kvlla-title kvlla-desc">
+  <title id="kvlla-title">inkling-kv-lla: 3K to 24K exact retrieval, 128K max batch capacity, and fused Triton decode speedup</title>
+  <desc id="kvlla-desc">Three benchmark groups measured on Inkling-2-Mini (26.4B) on NVIDIA A100-SXM4-80GB. Free-running exact retrieval across 32 prompts (3K to 24K): masking 6 slots scores 0/32, independent-pass PCA scores 3/32, stock BF16 scores 30/32 (93.8%), and LLA plus FP8 at 12.06 KiB/tok scores 31/32 (96.9%, 0 regressions). 128K max concurrent batch on an 80 GB server: stock BF16 fits 13 sequences while LLA plus UINT4 at 10.09 KiB/tok fits 39 sequences (3.00x). Fused Triton decode at batch 16, 32K context: stock BF16 takes 1.980 ms while LLA r=64 takes 1.316 ms (1.505x faster, 7/7 parity within 4e-7).</desc>
+
+  <text class="f-small f-muted" x="0" y="14" letter-spacing="0.06em">FREE-RUNNING EXACT RETRIEVAL (3K TO 24K, 32 LOCKED PROMPTS)</text>
+  <text class="f-label f-ink" x="0" y="36">Mask 6 slots (-inf)</text>
+  <rect class="f-bar" x="176" y="24" width="4" height="14" rx="2"/>
+  <text class="f-num f-muted" x="188" y="36">0 / 32 (0.0%)</text>
+  <text class="f-label f-ink" x="0" y="58">Indep. pass PCA 3x</text>
+  <rect class="f-bar" x="176" y="46" width="26.2" height="14" rx="2"/>
+  <text class="f-num f-muted" x="210" y="58">3 / 32 (9.4%)</text>
+  <text class="f-label f-ink" x="0" y="80">Stock BF16 (32 KiB)</text>
+  <rect class="f-bar" x="176" y="68" width="262.5" height="14" rx="2"/>
+  <text class="f-num f-muted" x="448" y="80">30 / 32 (93.8%)</text>
+  <text class="f-label f-ink" x="0" y="102" font-weight="600">LLA + FP8 (12.1 KiB)</text>
+  <rect class="f-ink" x="176" y="90" width="271.2" height="14" rx="2"/>
+  <text class="f-num f-ink" x="456" y="102">31 / 32 (0 regr.)</text>
+
+  <line class="f-line" x1="0" y1="122" x2="640" y2="122"/>
+
+  <text class="f-small f-muted" x="0" y="142" letter-spacing="0.06em">128K MAX CONCURRENT BATCH (80 GB NVFP4 SERVER)</text>
+  <text class="f-label f-ink" x="0" y="164">Stock BF16 (32.0 KiB)</text>
+  <rect class="f-bar" x="176" y="151" width="93.3" height="16" rx="2"/>
+  <text class="f-num f-muted" x="278" y="164">13 seqs</text>
+  <text class="f-label f-ink" x="0" y="188" font-weight="600">LLA + UINT4 (10.1 KiB)</text>
+  <rect class="f-ink" x="176" y="175" width="280" height="16" rx="2"/>
+  <text class="f-num f-ink" x="466" y="188">39 seqs</text>
+  <text class="f-label f-ink" x="530" y="188" font-weight="600">3.00x batch</text>
+
+  <line class="f-line" x1="0" y1="208" x2="640" y2="208"/>
+
+  <text class="f-small f-muted" x="0" y="228" letter-spacing="0.06em">FUSED AFFINE-SINK TRITON DECODE (B=16, 32K, A100-80GB)</text>
+  <text class="f-label f-ink" x="0" y="250">Stock BF16 Triton</text>
+  <rect class="f-bar" x="176" y="237" width="280" height="16" rx="2"/>
+  <text class="f-num f-muted" x="466" y="250">1.980 ms</text>
+  <text class="f-label f-ink" x="0" y="274" font-weight="600">LLA r=64 Triton</text>
+  <rect class="f-ink" x="176" y="261" width="186.1" height="16" rx="2"/>
+  <text class="f-num f-ink" x="372" y="274">1.316 ms</text>
+  <text class="f-label f-ink" x="444" y="274" font-weight="600">1.505x faster</text>
+  <text class="f-small f-muted" x="0" y="304">Chunk-by-chunk prefill sealing (3K to 24K): 8/8 exact for both LLA+FP8 and LLA+UINT4 · 0 / 26.4B weights trained</text>
+</svg>
+</div>
+<div class="fig-narrow">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 420" width="100%" role="img" aria-labelledby="kvlla-narrow-title kvlla-narrow-desc">
+  <title id="kvlla-narrow-title">inkling-kv-lla: 3K to 24K exact retrieval, 128K max batch capacity, and fused Triton decode speedup</title>
+  <desc id="kvlla-narrow-desc">Free-running retrieval: 0/32 masked, 3/32 independent PCA, 30/32 stock, 31/32 LLA+FP8. 128K batch capacity: 13 seqs stock vs 39 seqs LLA+UINT4 (3.00x). Triton decode B=16, 32K: 1.980 ms stock vs 1.316 ms LLA r=64 (1.505x faster).</desc>
+
+  <text class="f-small f-muted" x="0" y="14" letter-spacing="0.06em">3K TO 24K EXACT RETRIEVAL (32 PROMPTS)</text>
+  <text class="f-label f-ink" x="0" y="34">Indep. pass PCA 3x (control)</text>
+  <rect class="f-bar" x="0" y="42" width="22.5" height="14" rx="2"/>
+  <text class="f-num f-muted" x="30" y="53">3 / 32 (0/32 masked)</text>
+  <text class="f-label f-ink" x="0" y="74">Stock BF16 (32.0 KiB/tok)</text>
+  <rect class="f-bar" x="0" y="82" width="225" height="14" rx="2"/>
+  <text class="f-num f-muted" x="233" y="93">30 / 32</text>
+  <text class="f-label f-ink" x="0" y="114" font-weight="600">LLA + FP8 (12.1 KiB/tok)</text>
+  <rect class="f-ink" x="0" y="122" width="232.5" height="14" rx="2"/>
+  <text class="f-num f-ink" x="240" y="133">31 / 32 (0 regr.)</text>
+
+  <line class="f-line" x1="0" y1="152" x2="340" y2="152"/>
+
+  <text class="f-small f-muted" x="0" y="172" letter-spacing="0.06em">128K MAX BATCH (80 GB SERVER)</text>
+  <text class="f-label f-ink" x="0" y="192">Stock BF16</text>
+  <rect class="f-bar" x="0" y="200" width="80" height="16" rx="2"/>
+  <text class="f-num f-muted" x="88" y="212">13 seqs</text>
+  <text class="f-label f-ink" x="0" y="234" font-weight="600">LLA + UINT4 (10.1 KiB/tok)</text>
+  <rect class="f-ink" x="0" y="242" width="240" height="16" rx="2"/>
+  <text class="f-num f-ink" x="248" y="254">39 seqs (3x)</text>
+
+  <line class="f-line" x1="0" y1="274" x2="340" y2="274"/>
+
+  <text class="f-small f-muted" x="0" y="294" letter-spacing="0.06em">TRITON DECODE (B=16, 32K, A100)</text>
+  <text class="f-label f-ink" x="0" y="314">Stock BF16 Triton</text>
+  <rect class="f-bar" x="0" y="322" width="240" height="16" rx="2"/>
+  <text class="f-num f-muted" x="248" y="334">1.980 ms</text>
+  <text class="f-label f-ink" x="0" y="356" font-weight="600">LLA r=64 Triton</text>
+  <rect class="f-ink" x="0" y="364" width="159.5" height="16" rx="2"/>
+  <text class="f-num f-ink" x="168" y="376">1.316 ms · 1.505x</text>
+  <text class="f-small f-muted" x="0" y="406">8/8 chunk-sealed · 7/7 parity (4e-7) · 0 weights trained</text>
+</svg>
+</div>
+          </div><!-- /fig-art -->
+          <figcaption>Measured on official thinkingmachines/Inkling-2-Mini (26.4B) on an NVIDIA A100-SXM4-80GB (triton 3.8.0) with L2 cache rotation and matched stock Triton GQA-3 baseline.</figcaption>
+        </figure>
+        <dl class="stats">
+          <div><dt>3.00x</dt><dd>128K batch capacity (13 to 39 seqs; 32.00 down to 10.09 KiB/tok)</dd></div>
+          <div><dt>31 / 32</dt><dd>exact 3K to 24K retrieval (0 regressions vs stock; 8/8 chunk-sealed)</dd></div>
+          <div><dt>1.505x</dt><dd>fused affine-sink Triton decode speedup (7/7 parity within 4e-7)</dd></div>
+          <div><dt>0 / 26.4B</dt><dd>model weights trained (cross-loop KQ-SVD + FP8/UINT4 + 12.2s distill)</dd></div>
+        </dl>
+        <p class="project-links">
+          <a href="https://github.com/Heman10x-NGU/inkling-kv-lla" target="_blank" rel="noopener"><span class="nw">GitHub<span class="ext" aria-hidden="true">↗</span></span></a>
+          <a href="https://github.com/Heman10x-NGU/inkling-kv-lla/blob/main/PROJECT_SPEC.md" target="_blank" rel="noopener">Engineering <span class="nw">spec<span class="ext" aria-hidden="true">↗</span></span></a>
+        </p>
+      </article>
+
       <article class="project" id="p-branchvm">
         <div class="project-head">
           <h3>branchvm</h3>
@@ -352,11 +457,11 @@
       <article class="project" id="p-inkling-lab">
         <div class="project-head">
           <h3>inkling-lab</h3>
-          <p class="label">2026 · C++ / Metal / Triton / Post-training</p>
+          <p class="label">2026 · C++ / Metal / Post-training</p>
         </div>
-        <p class="hook">15x faster long-context decode on a 16 GB Mac, an 8.5x VRAM reduction merged into llama.cpp, a 1.505x Triton KV-compression kernel, and Lean 4 post-training on Inkling 2 Mini (26.4B looped MoE).</p>
-        <p class="project-body">Within 48 hours of Thinking Machines releasing Inkling 2 Mini, I profiled it on a 16 GB MacBook Air where long prompts spilled into swap at 1.2 tok/s. Cutting its working buffer 8x restored 18.4 tok/s, and three local llama.cpp patches profiled every layer and removed 893 redundant Metal dispatches per token. That debugging also uncovered a looped-layer VRAM bug in ggml, which I fixed and merged upstream in llama.cpp (#33256) to cut CUDA compute memory 8.5x.</p>
-        <p class="project-body">Two follow-up experiments pushed the same model further. Because Inkling loops layers 6 to 17 three times with no RoPE, I folded those repeated KV slots with zero-training KQ-SVD plus FP8/UINT4 quantization (32.00 down to 10.09 KiB/tok, 3x 128K batch capacity, 31/32 exact retrieval, and 1.505x fused Triton decode). I then post-trained the 4-bit model on post-cutoff Lean 4 helper lemmas, lifting pass@4 from 9% to 24% with zero regressions (p = 6.1e-5) after Coda-Lens probes showed base putting 0.7784 probability on 'sorry' at Loop 3 (cut to 0.0684 on 32/32 dev prompts).</p>
+        <p class="hook">15x faster long-context decode on a 16 GB Mac, an 8.5x VRAM reduction merged into llama.cpp, and Lean 4 post-training with Coda-Lens probes on Inkling 2 Mini (26.4B looped MoE).</p>
+        <p class="project-body">Within 48 hours of Thinking Machines releasing Inkling 2 Mini, I profiled it on a 16 GB MacBook Air where long prompts spilled into swap at 1.2 tok/s. Cutting its working buffer 8x restored 18.4 tok/s, and three local llama.cpp patches profiled every layer and removed 893 redundant Metal dispatches per token. That debugging uncovered a looped-layer VRAM bug in ggml, which I fixed and merged upstream in llama.cpp (#33256) to cut CUDA compute memory 8.5x.</p>
+        <p class="project-body">On the modeling side, I post-trained the 4-bit model on post-cutoff Lean 4 helper lemmas (SFT + EOS polish + Dr. GRPO on one Blackwell GPU), lifting pass@1 from 5% to 15% and pass@4 from 9% to 24% with zero regressions (McNemar p = 6.1e-5). Coda-Lens first-token probes showed base putting 0.7784 probability on 'sorry' at Loop 3 (cut to 0.0684 across 32/32 dev prompts), backed by three causal negative controls.</p>
         <figure class="fig">
           <div class="fig-art" data-fig="inkling-lab">
 <div class="fig-wide">
@@ -409,7 +514,7 @@
         <dl class="stats">
           <div><dt>18.4 tok/s</dt><dd>32K decode on 16 GB M4 vs 1.2 tok/s default (15x faster)</dd></div>
           <div><dt>8.5x less</dt><dd>CUDA compute buffer merged in llama.cpp #33256 (6.74 to 0.79 GiB)</dd></div>
-          <div><dt>3.0x · 1.5x</dt><dd>128K KV batch capacity &amp; Triton decode via cross-loop KQ-SVD</dd></div>
+          <div><dt>-893</dt><dd>Metal GPU dispatches cut per token (6,961 to 6,068), bit-exact</dd></div>
           <div><dt>9% → 24%</dt><dd>unseen Lean 4 pass@4 after post-training (0 regressions)</dd></div>
         </dl>
         <p class="project-links">
@@ -814,7 +919,7 @@
       <h2 id="papers-title">Papers reproduced</h2>
       <p class="reading-intro">When a paper or benchmark looks useful, I implement or test it on local hardware to see where the claims hold.</p>
       <ul class="papers">
-        <li><a href="https://github.com/Heman10x-NGU/inkling-lab" target="_blank" rel="noopener">Inkling 2 Mini (Thinking <span class="nw">Machines)<span class="ext" aria-hidden="true">↗</span></span></a>: Metal profiling, llama.cpp patches, cross-loop KV compression in Triton, and Lean 4 SFT/GRPO post-training with Coda-Lens probes</li>
+        <li><a href="https://github.com/Heman10x-NGU/inkling-kv-lla" target="_blank" rel="noopener">Inkling 2 Mini cross-loop KV <span class="nw">compression<span class="ext" aria-hidden="true">↗</span></span></a> and <a href="https://github.com/Heman10x-NGU/inkling-lab" target="_blank" rel="noopener"><span class="nw">inkling-lab<span class="ext" aria-hidden="true">↗</span></span></a>: MLA-style KQ-SVD in Triton (3x 128K batch, 1.505x decode), Metal profiling, llama.cpp patches, and Lean 4 post-training with Coda-Lens probes</li>
         <li><a href="https://github.com/Heman10x-NGU/expert-stream" target="_blank" rel="noopener">HOBBIT, PowerInfer, and <span class="nw">Fiddler<span class="ext" aria-hidden="true">↗</span></span></a>: MoE expert streaming and controlled falsification on 16 GB RAM</li>
         <li><a href="https://github.com/Heman10x-NGU/dag-moe-reproduction" target="_blank" rel="noopener">DAG-MoE (ICML <span class="nw">2026)<span class="ext" aria-hidden="true">↗</span></span></a>: dynamic routing reproduced in PyTorch on an M4 laptop (7.64 vs 7.59 val loss below the crossover regime)</li>
         <li><a href="https://github.com/Heman10x-NGU/still-mini-kv-compactor" target="_blank" rel="noopener">Still, KV-cache <span class="nw">compaction<span class="ext" aria-hidden="true">↗</span></span></a>: 1.3M Perceiver compactor showing why 8x RoPE compaction breaks retrieval geometry (0.12 vs 0.54 baseline)</li>
